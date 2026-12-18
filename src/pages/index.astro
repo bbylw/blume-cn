@@ -435,7 +435,7 @@ export default defineConfig({
     </section>
 
     <!-- ============ 迁移 ============ -->
-    <section class="section" id="migrate">
+    <section class="section" id="migrate" style="scroll-margin-top:6rem;">
       <div class="section__head">
         <p class="section__eyebrow">迁移</p>
         <h2 class="section__title">从你现有的文档站迁移</h2>
@@ -532,6 +532,9 @@ export default defineConfig({
     .hero__inner {
       text-align: left;
     }
+    .hero__lede {
+      margin-inline: 0;
+    }
     .hero__actions {
       justify-content: flex-start;
     }
@@ -540,6 +543,33 @@ export default defineConfig({
     }
     .hero__stats {
       margin-inline: 0;
+    }
+  }
+
+  .hero__pill,
+  .hero__title,
+  .hero__lede,
+  .hero__actions,
+  .terminal,
+  .hero__stats,
+  .preview {
+    animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero__title { animation-delay: 0.05s; }
+  .hero__lede { animation-delay: 0.1s; }
+  .hero__actions { animation-delay: 0.15s; }
+  .terminal { animation-delay: 0.2s; }
+  .hero__stats { animation-delay: 0.25s; }
+  .preview { animation-delay: 0.3s; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__pill,
+    .hero__title,
+    .hero__lede,
+    .hero__actions,
+    .terminal,
+    .hero__stats,
+    .preview {
+      animation: none;
     }
   }
   @media (width >= 48rem) {
@@ -845,6 +875,7 @@ export default defineConfig({
   .pillar:hover {
     border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
     transform: translateY(-2px);
+    box-shadow: 0 12px 30px -18px color-mix(in oklab, var(--accent) 35%, transparent);
   }
   .pillar__tag {
     font-size: 0.6875rem;
@@ -980,6 +1011,10 @@ export default defineConfig({
   }
   .feature:hover {
     background-color: var(--bg-subtle);
+    transform: translateY(-1px);
+  }
+  .feature {
+    transition: background-color 0.16s ease, transform 0.16s ease;
   }
   .feature__title {
     margin: 0;
