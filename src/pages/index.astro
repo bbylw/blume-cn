@@ -120,8 +120,8 @@ const jsonLd = {
         </h1>
 
         <p class="hero__lede">
-          把 Markdown 或 MDX 文件丢进文件夹，启动开发服务器，就能得到一个生产级的文档站点 —— 导航、搜索、主题、Open Graph
-          图片，以及一整套组件库。无需编写或维护任何应用样板。
+          快速、AI 就绪、零配置。把 Markdown 丢进文件夹，几分钟内发布生产级文档站点 —— 导航、搜索、主题、Open Graph
+          图片与组件库全部内置。无需编写或维护任何应用样板。永久免费且开源。
         </p>
 
         <div class="hero__actions">
@@ -131,7 +131,7 @@ const jsonLd = {
               <path d="M3 8h9m0 0-3.5-3.5M12 8l-3.5 3.5" />
             </svg>
           </a>
-          <a href="/docs/" class="btn btn--ghost">阅读文档</a>
+          <a href="#migrate" class="btn btn--ghost">迁移你的文档</a>
           <a href="https://useblume.dev" target="_blank" rel="noreferrer noopener" class="btn btn--ghost">
             英文官网
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -389,6 +389,74 @@ export default defineConfig({
             </section>
           ))
         }
+      </div>
+    </section>
+
+    <!-- ============ 面向智能体 ============ -->
+    <section class="section">
+      <div class="section__head">
+        <p class="section__eyebrow">面向智能体</p>
+        <h2 class="section__title">一页，两个读者</h2>
+        <p class="section__lede">每一页都有供人类阅读的 HTML，也有供智能体读取的 Markdown 孪生版本。llms.txt、MCP 服务器与智能体技能让 Claude Code、Cursor 与各类编程智能体直接检索你的文档。</p>
+      </div>
+      <div class="features">
+        <a class="feature" href="/docs/discoverability/llms-txt/">
+          <h3 class="feature__title">llms.txt 与 llms-full.txt</h3>
+          <p class="feature__body">构建期生成的索引与全量语料，任何智能体都能直接抓取。</p>
+        </a>
+        <a class="feature" href="/docs/discoverability/markdown/">
+          <h3 class="feature__title">每页的 .md 镜像</h3>
+          <p class="feature__body">任意路由追加 .md，或通过 Accept 协商，取回原始 Markdown。</p>
+        </a>
+        <a class="feature" href="/docs/discoverability/mcp/">
+          <h3 class="feature__title">托管的 MCP 服务器</h3>
+          <p class="feature__body">让 Claude Code 与 Cursor 直接搜索并读取你的文档。</p>
+        </a>
+        <a class="feature" href="/docs/discoverability/agent-discovery/">
+          <h3 class="feature__title">智能体发现</h3>
+          <p class="feature__body">机器可读清单、Link 头、RFC 9727 API 目录与 WebMCP。</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 内容来源 ============ -->
+    <section class="section">
+      <div class="section__head">
+        <p class="section__eyebrow">内容来源</p>
+        <h2 class="section__title">把任何后端混进同一个站点</h2>
+        <p class="section__lede">本地文件、远程 MDX、GitHub Releases、Notion、Sanity、Contentful、Payload、Strapi，或任意自定义后端 —— 全部在构建期读取，输出静态站点。</p>
+      </div>
+      <div class="features">
+        <a class="feature" href="/docs/content/sources/obsidian/"><h3 class="feature__title">Obsidian</h3><p class="feature__body">直接发布仓库，wikilink 与图片在构建期解析。</p></a>
+        <a class="feature" href="/docs/content/sources/notion/"><h3 class="feature__title">Notion</h3><p class="feature__body">导入数据库：行变页面，属性变 frontmatter。</p></a>
+        <a class="feature" href="/docs/content/sources/sanity/"><h3 class="feature__title">Sanity</h3><p class="feature__body">用 GROQ 拉取数据集，Portable Text 自动转 Markdown。</p></a>
+        <a class="feature" href="/docs/content/sources/custom/"><h3 class="feature__title">自定义来源</h3><p class="feature__body">实现 ContentSource 接口，接入任意后端。</p></a>
+      </div>
+    </section>
+
+    <!-- ============ 迁移 ============ -->
+    <section class="section" id="migrate">
+      <div class="section__head">
+        <p class="section__eyebrow">迁移</p>
+        <h2 class="section__title">从你现有的文档站迁移</h2>
+        <p class="section__lede">一条命令把 Mintlify、Fumadocs、Docusaurus、Starlight、Nextra、GitBook、MkDocs、ReadMe、VitePress 等交给智能体迁移。</p>
+      </div>
+      <div class="cta__actions" style="justify-content:flex-start;margin-top:1.5rem;">
+        <a href="/docs/migrating/" class="btn btn--primary">查看迁移指南</a>
+        <a href="/docs/quickstart/" class="btn btn--ghost">快速开始</a>
+      </div>
+    </section>
+
+    <!-- ============ 指南 ============ -->
+    <section class="section">
+      <div class="section__head">
+        <p class="section__eyebrow">指南</p>
+        <h2 class="section__title">按目标学习 Blume</h2>
+      </div>
+      <div class="features">
+        <a class="feature" href="/docs/quickstart/"><h3 class="feature__title">快速开始</h3><p class="feature__body">安装、启动、开发、构建，四条命令跑通全流程。</p></a>
+        <a class="feature" href="/docs/configuration/"><h3 class="feature__title">配置文件</h3><p class="feature__body">站点元数据、内容来源与各功能的完整入口。</p></a>
+        <a class="feature" href="/docs/content/components/"><h3 class="feature__title">组件</h3><p class="feature__body">卡片、步骤、标签页、徽章、文件树、类型表等内置组件。</p></a>
       </div>
     </section>
 
