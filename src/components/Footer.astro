@@ -74,6 +74,9 @@ const columns = [
     <p class="footer__meta">
       本页为社区翻译，英文原文为 <a href="https://useblume.dev/docs" target="_blank" rel="noreferrer noopener">useblume.dev</a>。
     </p>
+    <div class="footer__bottom-links">
+      <a href="#main">回到顶部</a>
+    </div>
   </div>
 </footer>
 
@@ -153,9 +156,12 @@ const columns = [
     font-size: 0.84375rem;
     color: var(--fg-muted);
     text-decoration: none;
+    transition: color 0.14s ease;
   }
   .footer__col a:hover {
     color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .footer__bottom {
     display: flex;
@@ -179,8 +185,17 @@ const columns = [
       padding-inline: 2.5rem;
     }
   }
+  .footer__bottom-links {
+    display: flex;
+    gap: 1rem;
+  }
   .footer__bottom a {
     color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 0.14s ease;
+  }
+  .footer__bottom a:hover {
+    color: var(--accent);
   }
 
   /* 移动端：品牌独占一行，三个链接列压成两列，生态列横向铺开，缩短页脚高度 */
