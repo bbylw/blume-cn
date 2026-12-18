@@ -69,6 +69,11 @@ const adapters = [
   ["cloudflare()", "Cloudflare Workers 与 Pages"],
 ];
 
+const previewCode = `{
+  "event": "page.published",
+  "page": "/docs/webhooks/"
+}`;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -157,6 +162,39 @@ const jsonLd = {
           <li><strong>{navItems.length}</strong><span>中文文档页面</span></li>
           <li><strong>MIT</strong><span>永久免费且开源</span></li>
         </ul>
+
+        <div class="preview" aria-hidden="true">
+          <div class="preview__chrome">
+            <span class="preview__dots"><i></i><i></i><i></i></span>
+            <span class="preview__url">docs.acme.dev/docs/webhooks</span>
+            <span class="preview__kbd">⌘K</span>
+          </div>
+          <div class="preview__body">
+            <aside class="preview__sidebar">
+              <p class="preview__group">开始</p>
+              <ul>
+                <li>介绍</li>
+                <li>快速开始</li>
+                <li class="is-active">Webhooks</li>
+              </ul>
+              <p class="preview__group">内容</p>
+              <ul>
+                <li>组件</li>
+                <li>搜索</li>
+                <li>国际化</li>
+              </ul>
+            </aside>
+            <article class="preview__main">
+              <h3>Webhooks</h3>
+              <p>当某个事件发生时，Blume 会向你配置的端点发送一个 POST 请求，附带事件类型与资源快照。</p>
+              <pre><code><span class="preview__method">POST</span> /webhooks
+{previewCode}</code></pre>
+              <div class="preview__callout">
+                <strong>提示</strong> · 端点必须在 5 秒内返回 2xx，否则 Blume 会按指数退避重试。
+              </div>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -424,6 +462,20 @@ export default defineConfig({
   }
   @media (width >= 48rem) {
     .hero__inner {
+      text-align: left;
+    }
+    .hero__actions {
+      justify-content: flex-start;
+    }
+    .terminal {
+      margin: 3rem 0 0;
+    }
+    .hero__stats {
+      margin-inline: 0;
+    }
+  }
+  @media (width >= 48rem) {
+    .hero__inner {
       padding: 6.5rem 2rem 5rem;
     }
   }
@@ -633,11 +685,11 @@ export default defineConfig({
   .section {
     max-width: 72rem;
     margin-inline: auto;
-    padding: 4.5rem 1.25rem 0;
+    padding: 5rem 1.25rem 0;
   }
   @media (width >= 48rem) {
     .section {
-      padding: 5.5rem 2rem 0;
+      padding: 6rem 2rem 0;
     }
   }
   .section__head {
@@ -1079,4 +1131,139 @@ export default defineConfig({
     gap: 0.625rem;
     margin-top: 1.75rem;
   }
+  /* ================= 预览面板 ================= */
+  .preview {
+    margin-top: 3rem;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background-color: var(--bg-subtle);
+    box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.45);
+    text-align: left;
+  }
+  .preview__chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-muted);
+  }
+  .preview__dots {
+    display: inline-flex;
+    gap: 0.3rem;
+  }
+  .preview__dots i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    background-color: var(--border-strong);
+  }
+  .preview__url {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+  }
+  .preview__kbd {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--fg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    padding: 0.1rem 0.4rem;
+    background-color: var(--bg);
+  }
+  .preview__body {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  @media (width >= 64rem) {
+    .preview__body {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+  .preview__sidebar {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+  @media (width >= 64rem) {
+    .preview__sidebar {
+      border-bottom: 0;
+      border-right: 1px solid var(--border);
+    }
+  }
+  .preview__group {
+    margin: 0.75rem 0 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--fg-subtle);
+  }
+  .preview__group:first-child {
+    margin-top: 0;
+  }
+  .preview__sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .preview__sidebar li {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+  .preview__sidebar li.is-active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .preview__main {
+    padding: 1.5rem;
+  }
+  .preview__main h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 650;
+    color: var(--fg);
+  }
+  .preview__main p {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--fg-muted);
+  }
+  .preview__main pre {
+    margin: 0 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: var(--bg);
+    padding: 0.875rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: var(--fg-muted);
+  }
+  .preview__method {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .preview__callout {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: var(--accent-soft);
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--fg-muted);
+  }
+  .preview__callout strong {
+    color: var(--accent);
+  }
+
 </style>
