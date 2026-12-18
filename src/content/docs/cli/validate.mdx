@@ -10,14 +10,16 @@ source: https://useblume.dev/docs/cli/validate
 blume validate
 ```
 
-- **站内页面链接**（`/guides/intro`、`./sibling`）必须能解析到一个真实页面——失效的会被报为错误。组件里的字符串 `href`（`<Card href="./install">`）以同样的方式检查；`href={…}` 这类表达式则不会。
-- **锚点链接**（`#section`、`/guides/intro#setup`）必须匹配目标页面上的某个锚点——标题的 id（自动生成或[手动固定](/docs/content/syntax/)），或者原始 HTML 元素的 `id` 属性——对不上的会报为警告。代码块内、行内代码里、HTML 注释里以及 `<Prompt>` 块中的 id 不算数。
-- **资源链接**按文件实际所在的位置来检查：绝对路径（`/logo.png`）对照 `public/` 目录，相对的图片嵌入（`![](./diagram.png)`）对照页面自己的目录。对相对路径的普通链接仍会作为站点路由来解析——只有图片嵌入才会走图片处理流程。
+- **站内页面链接**（`/guides/intro`、`./sibling`）必须能解析到一个真实页面——失效的会被报为错误。Markdown 和 MDX 渲染的所有链接形式都会读取：行内链接、引用式链接（在 `[label]: /target` 定义处检查，重复标签只查第一个）、自动链接、组件字符串 `href`（`<Card href="./install">`），以及指向内容中 Markdown 文件的根相对链接（`/guides/setup.md`，按构建指向的页面检查；没有对应文件时按页面的 [Markdown 副本](/docs/discoverability/markdown#raw-markdown)检查）。代码（围栏、缩进、行内）和注释中的链接不会渲染，因此不检查。小写 HTML `<a href>` 按浏览器读取方式检查：相对路径相对页面 URL，不加 `basePath`，根相对路径会带上部署 `base`。`href={…}` 表达式不检查。
+- **锚点链接**（`#section`、`/guides/intro#setup`）必须匹配目标页面的锚点——标题 id（自动生成或[手动固定](/docs/content/syntax#custom-anchors)）、原始 HTML 元素的 `id`、`<a name>`，或者在 `.mdx` 页面上[折叠项](/docs/content/components#accordion)、[可展开块](/docs/content/components#expandable)或[标签页](/docs/content/components#tabs)的锚点——对不上的报为警告。代码块、行内代码、HTML 注释和 `<Prompt>` 块中的 id 不算数。
+- **其它链接协议**（`mailto:`、`tel:`、`vscode:` 深链接）不检查。ReadMe 自己的链接协议是例外：`doc:`、`ref:`、`page:`、`changelog:` 和 `blog:` 只在 ReadMe 上解析，放到其它地方就是死链，因此都会报为警告。请改用页面路径链接。
+- **资源链接**按文件实际所在位置检查：绝对路径（`/logo.png`）对照 `public/` 目录，相对图片嵌入（`![](./diagram.png)`，或卡片的 `<Card img="./cover.png">`）对照页面自己的目录。指向其它文件的相对链接（`[spec](./spec.pdf)`、`<a href>` 或组件 `href`）也对照页面自己的目录，因为 Blume 会[随页面发布文件](/docs/content/syntax#links-and-images)；页面旁边没有该文件时，按 `public/` 下的站点路由解析。媒体元素的 `src`（`<img>`、`<source>`、`<video>`、`<audio>`）同理。没有 `public/` 文件夹的项目不发布公共文件，因此其中的绝对资源路径会被报告为缺失。`.html` 链接（`./setup.html`、`/guides/setup.html`）也是文件链接：Blume 在路由处提供页面，从不在 `.html` URL 提供，除非 `public/` 中有该文件，否则会报告，并在有匹配页面时给出页面路由作为修正建议。
+- **重定向目标**必须指向某处：精确的内部 `to` 必须指向页面、文件或另一个重定向，模式的 `to` 字面部分下必须有内容。详见[重定向](/docs/deployment#redirects)。
 - **外链**只有加上 [`--external`](#flags) 才会检查（默认关闭，因为它需要联网）；失效的链接（404/410/无法访问）是错误，而被限流或临时性的响应（403/429/5xx/超时）则是警告。
 
 ## 什么算作一个页面
 
-链接是针对构建后站点所能提供的一切来解析的，而不只是 Markdown 页面：自定义的 [`.astro` 页面](/docs/advanced/custom-pages/)、生成的[更新日志](/docs/advanced/changelog/)索引、每一个配置过的[重定向](/docs/deployment/)，以及在[多语言站点](/docs/content/i18n/)上未翻译页面在各语言下的回退 URL。解析失败的页面会与链接问题一并报告，因为一个永远加载不出来的页面是链接校验的盲区，而不是一个干净的结果。
+链接是针对构建后站点所能提供的一切来解析的，而不只是 Markdown 页面：自定义的 [`.astro` 页面](/docs/advanced/custom-pages/)、[API 参考](/docs/references/openapi/)页面、生成的[更新日志](/docs/advanced/changelog/)索引、每一个配置过的[重定向](/docs/deployment/)，以及在[多语言站点](/docs/content/i18n/)上未翻译页面在各语言下的回退 URL。Blume 在页面旁边写出的文件也算，只要配置中开启它们：`/llms.txt`、`/llms-full.txt`、sitemap、`/robots.txt`、RSS 订阅、`/openapi.json`、`/agent-readability.json`、`/skill.md`，以及 `.well-known` 发现文件（如 `/.well-known/agent-skills/index.json`）。`public/` 中带 `index.html` 的文件夹也算，例如 `public/demo/index.html` 对应 `/demo` 或 `/demo/`。解析失败的页面，包括 frontmatter 无效或 `.mdx` 无法[解析](/docs/content#markdown-and-mdx)（`BLUME_MDX_SYNTAX`）的页面，会与链接问题一并报告。
 
 ## 选项 [#flags]
 
@@ -29,10 +31,11 @@ blume validate
 
 | 代码 | 级别 | 含义 |
 | --- | --- | --- |
-| `BLUME_BROKEN_LINK` | error | 某个站内链接指向了没有任何页面提供的路由。 |
+| `BLUME_BROKEN_LINK` | error | 某个站内链接指向了没有任何页面提供的路由。如果它是指向存在但名字（或所在文件夹）以 `_` 开头的文件的相对链接，修正建议会说明：那是[片段](/docs/content/includes#partials)，不会被发布。 |
 | `BLUME_BROKEN_ANCHOR` | warning | 页面存在，但没有与该片段匹配的锚点。 |
-| `BLUME_BROKEN_ASSET` | warning | 某个绝对路径不在 `public/` 中，或某个相对图片嵌入不在页面旁边。 |
-| `BLUME_ASSETS_UNCHECKED` | info | 不存在 `public/` 目录，因此没有检查绝对资源路径。 |
+| `BLUME_BROKEN_ASSET` | warning | 某个绝对路径不在 `public/` 中、某个相对图片嵌入不在页面旁边、`.html` 链接没有指向 `public/` 中的文件，或媒体 `src` 指向站点没有在该 URL 提供的位置。 |
+| `BLUME_BROKEN_REDIRECT` | warning | 重定向的内部 `to` 不指向任何页面、文件或其它重定向。 |
+| `BLUME_UNSUPPORTED_LINK_SCHEME` | warning | 链接使用了 ReadMe 的链接协议（`doc:`、`ref:`、`page:`、`changelog:`、`blog:`），浏览器无法跟随。 |
 | `BLUME_DEAD_LINK` | error 或 warning | 某个外链（使用 `--external` 时）返回了 404/410 或无法访问（error），或者出现临时性的 403/429/5xx/超时（warning）。 |
 
 退出码就是约定：error 级别会返回非零，而 `--strict` 让 warning 级别同样如此。

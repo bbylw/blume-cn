@@ -86,7 +86,7 @@ i18n: {
 
 每种语言都有自己的侧边栏，由该语言的文件生成——因此译文在结构、顺序或标签上都可以不同。文件夹的 [`meta.ts`](/docs/content/meta/) 文件同样按语言解析：在默认的 `dir` 解析器下，把 `meta.ts` 放在 `fr/guides/` 下即可独立排序法语分组。在某种语言拥有自己的 `meta.ts`（或共享的 `meta.$.ts`）之前，它的分组会沿用[回退](#fallbacks)语言的分组——即那个文件夹的 `meta.ts`，以及其索引页所设置的 `sidebar.display`——这样发生回退的页面能保持相同的标题、顺序和可折叠分组。在 `dot` 解析器下译文与原文相邻，因此文件夹的 `meta.ts` 适用于所有语言。[导航](/docs/content/navigation/)的其他一切行为都按语言照常工作。
 
-头部标签页、头部链接和页脚都是配置出来的，而不是从内容推导的，因此它们的文案要在 `blume.config.ts` 中本地化。每一条已配置的文案都接受一个按语言映射的对象（`{ en: "Docs", fr: "Documentation" }`），也可以直接用纯字符串；未填写的语言会回落到默认语言的条目：标签页与下拉菜单文案（[标签页](/docs/content/navigation/)）、[精选链接](/docs/content/navigation/)、[头部操作项](/docs/content/navigation/)及行动号召、[页脚](/docs/configuration/)链接，以及[横幅](/docs/configuration/)的文本与链接文字。
+头部标签页、头部链接和页脚都是配置出来的，而不是从内容推导的，因此它们的文案要在 `blume.config.ts` 中本地化。每一条已配置的文案都接受一个按语言映射的对象（`{ en: "Docs", fr: "Documentation" }`），也可以直接用纯字符串；未填写的语言会回落到默认语言的条目：标签页与下拉菜单文案（[标签页](/docs/content/navigation/)）、[精选链接](/docs/content/navigation/)、[头部操作项](/docs/content/navigation/)及行动号召、[页脚](/docs/configuration/)链接，，[横幅](/docs/configuration/)的文本与链接文字，以及 [Connect to MCP](/docs/discoverability/mcp/) 菜单里的自定义客户端。
 
 ```ts blume.config.ts lineNumbers
 navigation: {
@@ -168,6 +168,8 @@ Blume 自带自身界面文案的内置翻译——“On this page”、“Searc
 
 语言包覆盖 30 多种语言——阿拉伯语、孟加拉语、保加利亚语、加泰罗尼亚语、简体中文与繁体中文、克罗地亚语、捷克语、丹麦语、荷兰语、芬兰语、法语、德语、希腊语、希伯来语、印地语、匈牙利语、印尼语、意大利语、日语、韩语、挪威语、波斯语、波兰语、葡萄牙语（含巴西葡萄牙语）、罗马尼亚语、俄语、塞尔维亚语、斯洛伐克语、西班牙语、瑞典语、泰语、土耳其语、乌克兰语、越南语。它们由社区维护——提一个 PR 就能新增语种或打磨译文。
 
+语言包也覆盖 [API 参考](/docs/references/openapi/)：操作页面的标题、schema 表格和 Try it 面板都会跟随页面语言。参考页面添加到侧边栏的标签、概览页以及它自己命名的分组（Operations、Webhooks 和 GraphQL 的各类别）使用默认语言的文字，因为参考内容以该语言发布。只有标签会变，参考页面的 URL 在所有语言下都保持不变。
+
 缺失或尚未发布的文案会先回落到默认语言，再回落到英文。要覆盖某句文案或补上你自己的语言，按语言设置 `i18n.ui`：
 
 ```ts blume.config.ts lineNumbers
@@ -177,6 +179,7 @@ i18n: {
     fr: {
       search: { button: "Rechercher", placeholder: "Rechercher…" },
       page: { previous: "Précédent", next: "Suivant" },
+      reference: { tryIt: "Essayer" },
     },
   },
 }
@@ -187,7 +190,7 @@ i18n: {
 本地化 SEO 由 Blume 为你处理——不需要逐页编写元数据：
 
 - `<html lang>` 与 `dir` 依据当前生效的语言设置。
-- `hreflang` 备选链接会链到某个页面的每一个真实译文，外加一个指向默认语言的 `x-default`。
+- `hreflang` 备选链接会链到某个页面的每一个可被搜索引擎索引的真实译文（`noindex`、隐藏或 canonical 指向别处的译文会被排除），外加一个指向默认语言的 `x-default`。
 - Canonical URL 与语言对应，JSON-LD 会带上 `inLanguage`。
 
 设置 [`deployment.site`](/docs/deployment/)，这些内容就能以绝对 URL 的形式输出。

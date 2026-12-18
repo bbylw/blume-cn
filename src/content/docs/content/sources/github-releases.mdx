@@ -21,6 +21,7 @@ export default defineConfig({
         // prereleases: false,  // 包含预发布版本（默认关闭）
         // drafts: false,       // 包含草稿（需要写权限 token）
         // limit: 100,          // 限制 release 数量，最新的在前
+        // noindex: { minWords: 60 }, // 把内容过短的 release 挡在搜索之外
       }),
     ],
   },
@@ -29,4 +30,10 @@ export default defineConfig({
 
 每个 release 会自动映射到更新日志的各个字段：它的名字（或 tag）成为标题，它的发布日期决定时间线顺序，tag 成为 `changelog.version`，预发布版本会被标记为 `Prerelease`（其余为 `Release`）。说明正文会作为条目正文渲染，但链接有两处改动：不是网页、邮件、电话或相对地址的链接（比如一个 `javascript:` URL）只保留它的文字；而指回你自己的 [`deployment.site`](/docs/deployment/) 的链接会被改写成它的根相对路径，从而跟随预览部署和你的部署基础地址。给这个来源设置一个 `prefix`，它的 release 页面就会嵌套在 `/changelog/v1-2-0` 这样的路由下。
 
+### 简短的 release
+
+发布频繁的仓库会有很多只用一句话说明的 release，比如一次版本号升级或一行修复，搜索引擎如果把它们都收录，就会认为站点大部分都是单薄页面。设置 `noindex` 可以把它们挡在索引之外：`{ minWords: 60 }` 会在 release 正文的散文不足 60 个词时把它标记为 `noindex`（标题、代码以及 changeset 开头的提交哈希不计入），而 `true` 会标记每一条 release。被标记 `noindex` 的 release 会保留页面、它在 `/changelog` 时间线上的位置以及 RSS 条目，但会从 [sitemap](/docs/discoverability/sitemap-and-robots/)、[`llms.txt`](/docs/discoverability/llms-txt/) 和[结构化数据](/docs/discoverability/structured-data/)中移除，与任何 [`noindex`](/docs/discoverability/metadata/) 页面相同。
+
 私有仓库通过 `GITHUB_TOKEN` 环境变量认证 —— 与其它 GitHub 功能用的是同一个 token，绝不会内联进你的配置；适配器声明了它，所以缺少它的构建会发出警告。和[每个远程来源](/docs/content/sources/)一样，它会缓存在 `.blume/cache/<source>/` 下，并在 API 不可达时以离线方式提供。由于更新日志只是补充内容，一次无缓存情况下的抓取失败（比如没有 token 的 CI 构建）会退化为一份空更新日志并给出警告，而不是让构建失败 —— 在你的 CI 和部署环境里设置 `GITHUB_TOKEN`，它就会被填充。
+
+[把 GitHub release 变成产品更新日志](/guides/github-releases-changelog-website)带你走完整个流程：一条更新日志时间线、每个 release 一个页面和一个 RSS 订阅源，并在你每次发布 release 时重新构建。

@@ -23,6 +23,8 @@ navigation: {
 }
 ```
 
+[用 AsyncAPI 记录 Kafka 事件](/guides/asyncapi-kafka-documentation)以 Kafka topic 为例带你走完整个流程，并在参考页面旁边配上生产者与消费者代码。
+
 ## 规范版本 [#spec-versions]
 
 AsyncAPI **2.x 规范会自动规范化到 3.x**，用的是官方 AsyncAPI 转换器，因此 `publish`/`subscribe` 的 channel 会映射到 `send`/`receive` 的操作页面上，URL 保持稳定 —— 之后若再通过该转换器升级规范文件本身，也不会挪动任何东西。这个转换器是一个可选的 peer 依赖，因此规范为 1.x 或 2.x 的站点需要安装它（`npm install @asyncapi/converter`）；不安装的话构建会失败并给出这条安装命令。3.x 规范则无需任何额外东西。操作按 tag 分组；没有 tag 的操作归在其 channel 地址之下。

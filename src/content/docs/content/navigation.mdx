@@ -47,7 +47,7 @@ export default defineMeta({
 
 全部字段以及在扫描时计算 meta 的做法，参见[文件夹 Meta](/docs/content/meta/)。
 
-文件夹的 `meta.title` 与它自己 `index` 页面 frontmatter 中的 `title` 是各自独立解析的——在 i18n 下翻译了其中一个却忘了另一个，就会出现侧边栏正确、但落地页自身的 `<title>`/标题仍是旧内容的情况。当二者不一致，且该 index 页面隐藏了自己的侧边栏行（`sidebar.hidden: true`）时，文件夹标题是该页面唯一的侧边栏标签，Blume 会报出 `BLUME_NAV_INDEX_TITLE_MISMATCH` 警告。当 index 行可见时，侧边栏已经同时显示了两个标题，因此把文件夹标题和不同的页面标题配对（「CLI」配「Overview」）没有问题。从回退语言环境填充的未翻译页面不在此列——它们的标题属于回退语言环境，正确的做法是翻译页面，而不是去改它的 frontmatter。
+文件夹的 `meta.title` 与它自己 `index` 页面 frontmatter 中的 `title` 是各自独立解析的——在 i18n 下翻译了其中一个却忘了另一个，就会出现侧边栏正确、但落地页自身的标题仍是旧内容的情况。当二者不一致，且该 index 页面隐藏了自己的侧边栏行（`sidebar.hidden: true`）时，文件夹标题是该页面唯一的侧边栏标签，Blume 会报出 `BLUME_NAV_INDEX_TITLE_MISMATCH` 警告。检查读取的是页面标题显示的 `title`；`seo.title` 只替换 `<title>`，因此不计入。当 index 行可见时，侧边栏已经同时显示了两个标题，因此把文件夹标题和不同的页面标题配对（「CLI」配「Overview」）没有问题。从回退语言环境填充的未翻译页面不在此列——它们的标题属于回退语言环境，正确的做法是翻译页面，而不是去改它的 frontmatter。
 
 若想给页面分组却_不_增加 URL 层级，请使用带括号的文件夹名——参见[页面](/docs/content/)。
 
@@ -338,7 +338,7 @@ navigation: {
 
 它们直接来自侧边栏目录树，无需任何配置：
 
-- **面包屑**会在标题上方显示当前页面所属的父分组。
+- **面包屑**会在标题上方显示当前页面所属的父分组。在[标签页](#tabs)下，板块顶部的页面会显示标签页本身，并链接到标签页的落地页。回退到板块第一个页面的标签页没有落地页，因此这些页面不显示面包屑。
 - 每个页面底部的**上一页和下一页**链接遵循侧边栏顺序，并跳过隐藏的页面。在页面的 frontmatter 中设置 [`pagination: false`](/docs/content/frontmatter/) 即可在该页面上取消它们。
 
 ## 本页大纲
@@ -349,7 +349,7 @@ navigation: {
 
 在目录下方，每个页面都会显示一组快捷操作：
 
-- **在 GitHub 上编辑**——直接链接到源文件。在配置中设置 [`github`](/docs/configuration/) 后出现。
+- **在 GitHub 上编辑**——直接链接到源文件。在配置中设置 [`github`](/docs/configuration/) 后出现，并显示在每个源文件位于仓库中的页面上：被 git 忽略的文件（例如写入被忽略文件夹的生成 API 参考）没有编辑链接，因为 GitHub 上没有可打开的文件。
 - **回到顶部**——平滑地把长页面滚回顶部。
 
 另外还有一些把页面交给 AI 工具的操作——**复制为 Markdown** 和**在对话中打开**——参见[面向代理的 Markdown](/docs/discoverability/markdown/)。

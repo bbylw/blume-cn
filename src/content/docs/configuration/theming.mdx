@@ -50,7 +50,18 @@ theme: {
 - **`system`**（默认）—— 跟随读者的操作系统偏好
 - **`light`** / **`dark`** —— 默认使用其中一种方案
 
-页头始终有一个切换按钮供读者切换，并且他们的选择会跨次访问被记住。暗色模式通过 `<html>` 元素上的 `data-theme="dark"` 属性应用。
+页头有一个切换按钮供读者切换，并且他们的选择会跨次访问被记住。暗色模式通过 `<html>` 元素上的 `data-theme="dark"` 属性应用。
+
+要只提供一种配色，设置 `toggle: false`。页头会移除切换按钮，每个页面都按 `mode` 渲染，即使读者在切换按钮被移除前选过另一种配色也一样：
+
+```ts blume.config.ts lineNumbers
+theme: {
+  mode: "dark",
+  toggle: false,
+}
+```
+
+当 `mode: "system"` 时，`toggle: false` 会跟随每位读者的操作系统设置，不给他们覆盖的入口。
 
 ### 字体 [#fonts]
 
@@ -232,6 +243,8 @@ theme: {
 | `--blume-code-highlight`, `--blume-code-highlight-border` | 高亮代码行的背景和左侧标线（`// [!code highlight]` 或 `{1,4-5}` 区间） |
 | `--blume-code-add`, `--blume-code-add-border` | 新增行的背景和左侧标线（`// [!code ++]`） |
 | `--blume-code-remove`, `--blume-code-remove-border` | 删除行的背景和左侧标线（`// [!code --]`） |
+| `--blume-code-error`, `--blume-code-error-border` | 错误行的背景和左侧标线（`// [!code error]`） |
+| `--blume-code-warning`, `--blume-code-warning-border` | 警告行的背景和左侧标线（`// [!code warning]`） |
 | `--blume-code-word`, `--blume-code-word-border` | 高亮词的背景和外框（`// [!code word:…]`） |
 | `--blume-content-width` | 正文栏最大宽度 —— 文章、面包屑、目录、反馈和分页（默认 `42rem`） |
 | `--blume-radius` | 圆角半径 |
@@ -249,7 +262,7 @@ theme: {
 
 ## Tailwind 工具类
 
-Blume 的主题内部基于 Tailwind v4 构建，你项目中的 `.astro`、`.tsx` 和 `.jsx` 文件也会被扫描 —— 因此你可以用工具类给自定义组件和页面设置样式，无需任何 Tailwind 配置。每一个 token 都以工具类形式暴露，因此你的组件会自动跟随主题：
+Blume 的主题内部基于 Tailwind v4 构建，你项目中的 `.astro`、`.jsx`、`.mdx`、`.ts` 和 `.tsx` 文件也会被扫描 —— 因此你可以用工具类给自定义组件和页面设置样式，无需任何 Tailwind 配置。每一个 token 都以工具类形式暴露，因此你的组件会自动跟随主题：
 
 | Token                       | 工具类                       |
 | --------------------------- | -------------------------- |

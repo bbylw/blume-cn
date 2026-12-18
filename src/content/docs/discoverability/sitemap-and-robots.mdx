@@ -8,13 +8,25 @@ source: https://useblume.dev/docs/discoverability/sitemap-and-robots
 
 ## Sitemap [#sitemap]
 
-Blume 在构建时写出一份包含每个可索引页面的 `sitemap.xml`。它需要一个绝对的 [`deployment.site`](/docs/deployment/)，并列出除草稿、隐藏和 [`noindex`](/docs/discoverability/metadata/) 页面之外的所有页面。在[带版本](/docs/content/versioning/)的站点上，canonical 指向线上对应页面的归档页面也会被排除 —— 该被索引的是线上页面。默认开启：
+Blume 在构建时写出一份包含每个可索引页面的 `sitemap.xml`。它需要一个绝对的 [`deployment.site`](/docs/deployment/)，并列出除草稿、[隐藏](/docs/content/navigation/#hidden-pages)和 [`noindex`](/docs/discoverability/metadata/) 页面之外的所有页面，以及 `seo.canonical` 指向其它 URL 的页面。在[带版本](/docs/content/versioning/)的站点上，canonical 指向线上对应页面的归档页面也会被排除 —— 该被索引的是线上页面。[自定义页面](/docs/advanced/custom-pages/)也会列出，日期取自其 JSON-LD 中的 `dateModified`（`PageLayout` 的 `lastModified`），标记为 `noindex` 时则排除。默认开启：
 
 ```ts blume.config.ts lineNumbers
 seo: {
   sitemap: true,
 }
 ```
+
+### 语言备选链接
+
+在多语言站点的 sitemap 中选择开启备选链接：
+
+```ts blume.config.ts lineNumbers
+seo: {
+  sitemap: { alternates: true },
+}
+```
+
+每个翻译页面会把它的译文（包括自己）列为 `xhtml:link` 元素，并在默认语言有该页面时加上一个 `x-default` 链接。这些就是页面 head 中携带的同一组 `hreflang` 链接：`noindex`、隐藏或 canonical 指向别处的译文不会出现在两者中。出现在少于两种已列出语言的页面不会得到备选链接。URL 会包含部署的 base。`sitemap: true` 和 `sitemap: {}` 保持备选链接关闭；`sitemap: false` 关闭 sitemap。
 
 放入自己的 `public/sitemap.xml` 即可接管 —— Blume 绝不会覆盖你放在 `public/` 里的文件。
 

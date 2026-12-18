@@ -1,12 +1,12 @@
 ---
 title: 速率限制
-description: 按 IP 限制读者调用服务端路由的频率，含 memory、Upstash 与 Cloudflare 三种适配器
+description: 按 IP 限制读者调用助手、托管 MCP、API 演练场与服务器端搜索的频率，默认开启，计数可存于内存、Upstash、Cloudflare 或 Unkey。
 source: https://useblume.dev/docs/configuration/rate-limiting
 ---
 
-读者每调用一次服务端路由，你都要付出一定成本：[assistant](/docs/configuration/assistant/) 会消耗模型 token，[API playground](/docs/references/openapi/) 代理会向你的 API 转发请求，[Mixedbread 搜索](/docs/configuration/search/) 则执行一次付费查询。Blume 会限制单个读者（按 IP 地址识别）调用它们各自的频率。超出限制的读者会收到 `429 Too Many Requests` 以及一个 `Retry-After` 响应头，assistant 则会提示他们几分钟后重试。
+读者每调用一次服务端路由，你都要付出一定成本：[assistant](/docs/configuration/assistant/) 会消耗模型 token，托管 MCP 负责处理智能体请求，[API playground](/docs/references/openapi/) 代理会向你的 API 转发请求，[Mixedbread 搜索](/docs/configuration/search/) 则执行一次付费查询。Blume 会限制单个读者（按 IP 地址识别）调用它们各自的频率。超出限制的读者会收到 `429 Too Many Requests` 以及一个 `Retry-After` 响应头，assistant 则会提示他们几分钟后重试。
 
-速率限制默认开启，每位读者每条路由每 10 分钟 30 次请求：多到一个人永远不会碰到，少到足以拦下一个脚本。它只对服务端构建有意义；静态站点没有服务端路由可供限制。
+速率限制默认开启，每位读者每条路由每 10 分钟 30 次请求：多到一个人永远不会碰到，少到足以拦下一个脚本。搜索的计数方式不同。搜索对话框会在读者每次暂停输入时发送查询，所以一次搜索可能产生多次请求，持续搜索几分钟的读者就可能触及限制。如果你的站点使用 Mixedbread 搜索，请提高 `requests`，它会作用于每条路由。速率限制只对服务端构建有意义；静态站点没有服务端路由可供限制。
 
 ```ts blume.config.ts lineNumbers
 import { defineConfig } from "blume";
@@ -17,7 +17,7 @@ export default defineConfig({
 });
 ```
 
-每条路由各自计数，因此一次繁忙的 playground 会话不会吃掉读者用于 assistant 提问的额度。
+每条路由各自计数，因此一次繁忙的 playground 会话不会吃掉读者用于 assistant 提问的额度。托管 MCP 的每个 POST 计一次；浏览器预检请求和本地 stdio 会话不计入。
 
 ## 计数保存在哪里
 
@@ -26,6 +26,7 @@ export default defineConfig({
 | `memory()` | 服务端进程内存（默认） | 精确限于单个服务器；在 serverless 托管上按实例计算 |
 | `upstash()` | [Upstash Redis](https://upstash.com) | 在每个托管上都精确生效 |
 | `cloudflare()` | Cloudflare Workers 速率限制 | 按 Cloudflare 站点位置计算 |
+| `unkey()` | [Unkey](https://unkey.com) | 在每个托管上生效；各区域会在片刻内同步 |
 
 ### Memory
 
@@ -62,6 +63,24 @@ export default defineConfig({
 ```
 
 绑定的命名空间来自 Worker 的名称，因此同一账户下的两个站点不会共享计数。设置 `namespaceId` 可以自行指定。
+
+### Unkey
+
+`unkey()` 把计数保存在 [Unkey 的速率限制](https://www.unkey.com/docs/api-management/ratelimiting/overview)中，所有实例共享同一份计数。创建一个根密钥，赋予它 `ratelimit.*.limit` 权限，以及允许 Unkey 在首次请求时创建命名空间的 `ratelimit.*.create_namespace` 权限，然后把它设为 `UNKEY_ROOT_KEY`。Blume 通过 Unkey 的 REST API 通信，因此无需安装任何东西。在密钥设置好之前，路由会在内存中计数，并且 `blume build` 会给出警告。
+
+```ts blume.config.ts lineNumbers
+import { unkey } from "blume/ratelimit";
+
+rateLimit: unkey(),
+```
+
+命名空间默认为 `docs`，可以用 `namespace` 指定另一个。用 `rootKeyEnv` 指定保存密钥的环境变量名：
+
+```ts blume.config.ts lineNumbers
+rateLimit: unkey({ namespace: "acme-docs", rootKeyEnv: "DOCS_UNKEY_ROOT_KEY" }),
+```
+
+Unkey 在每个区域计数，并在片刻内于区域之间共享计数，因此短暂突发请求如果分散到多个区域，可能比限制多放行几次。Unkey 拒绝的密钥（例如缺少上述权限）会让每次计数都失败；共享存储计数失败的请求会被放行，因此如果服务器日志出现 `Rate limiting failed`，请检查密钥。
 
 ## 关闭它
 

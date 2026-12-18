@@ -4,13 +4,28 @@ description: 在构建时为每个页面生成 1200×630 的社交卡片，并�
 source: https://useblume.dev/docs/discoverability/open-graph
 ---
 
-得益于 [Takumi](https://takumi.kane.tw)，Blume 能在构建时为每个页面渲染一张 1200×630 的社交卡片 —— 不需要无头浏览器，因此构建依然很快。当 [`deployment.site`](/docs/deployment/) 已设置或被自动检测到时它默认开启（`og:image` 的 URL 必须是绝对地址，对爬虫才有用），否则关闭。无论哪种情况，都可以设置 `enabled` 来覆盖这个默认行为：
+得益于 [Takumi](https://takumi.kane.tw)，Blume 能在构建时为每个页面渲染一张 1200×630 的社交卡片 —— 不需要无头浏览器，因此构建依然很快。当 [`deployment.site`](/docs/deployment/) 已设置或被自动检测到时它默认开启（`og:image` 的 URL 必须是绝对地址，对爬虫才有用）；否则关闭，或者当[默认图片](#default-image)取代生成的卡片时也关闭。无论哪种情况，都可以设置 `enabled` 来覆盖这个默认行为：
 
 ```ts blume.config.ts lineNumbers
 seo: {
   og: { enabled: true }, // 或设为 false，即使已设置站点也退出
 }
 ```
+
+## 默认图片 [#default-image]
+
+设置 `seo.og.image` 可以让每个页面共享一张图片，而不是生成卡片，或者给每种语言各自一张：
+
+```ts blume.config.ts lineNumbers
+seo: {
+  og: {
+    image: { en: "/og/default-en.png", fr: "/og/default-fr.png" },
+    // 或 image: "https://example.com/og/default.png"
+  },
+}
+```
+
+页面自己的 `seo.image`，或自定义页面的 `ogImage` prop，优先于默认图片。映射中缺少的语言会取默认语言的图片。默认图片也覆盖用 `PageLayout` 渲染的自定义页面和生成的更新日志索引，因此一旦设置它，Blume 就会停止生成卡片，除非 `enabled` 为 `true`。根相对路径会解析到部署 base 之下。Blume 只为生成的卡片声明图片尺寸。页面最终使用的图片也会作为页面的 `image` 放进它的 [JSON-LD](/docs/discoverability/structured-data/)。
 
 ## 为生成的卡片打上品牌
 
@@ -50,10 +65,12 @@ seo:
 ```
 
 :::note
-每个配色项都接受任意 CSS 颜色 —— hex、`oklch(…)`、`rgb(…)` 等等。accent 还接受命名预设（`blue`、`teal`……），与 [`theme.accent`](/docs/configuration/theming/) 一致。渲染器无法解析的颜色会让构建失败，而不是悄悄输出一张默认配色的卡片。
+每个配色项都接受任意 CSS 颜色 —— hex、`oklch(…)`、`rgb(…)` 等等。accent 还接受命名预设（`blue`、`teal`……），与 [`theme.accent`](/docs/configuration/theming/) 一致。渲染器无法解析的颜色会让构建失败，而不是悄悄输出一张默认配色的卡片；完全不是 CSS 颜色的值还会在卡片渲染前给出 `BLUME_THEME_COLOR_INVALID` 警告，并指明设置它的行。
 :::
 
 页面标题或站点标题中的 emoji 会渲染成 [Twemoji](https://github.com/jdecked/twemoji) 字形，在卡片渲染时从 CDN 抓取 —— 因此标题含 emoji 的构建需要网络访问。不过每个字形每次构建只抓取一次，无论多少页面用到它。
+
+Blume 会缩放由 Twitter 及其他 Twemoji 贡献者提供的 Twemoji 图形，并把它们渲染进 PNG 卡片。构建会在 `third-party-notices.txt` 中包含署名和 [CC BY 4.0 许可证](https://creativecommons.org/licenses/by/4.0/)链接。如果你单独分享带 emoji 的卡片，请附上 Twemoji 的署名、来源、许可证链接以及你所做的修改。
 
 ## 显示、隐藏或覆盖卡片图层
 

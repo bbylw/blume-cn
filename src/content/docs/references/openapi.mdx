@@ -30,7 +30,7 @@ navigation: {
 ```
 
 :::note
-接口进入搜索索引的依据是它们的 **summary、description、tag 和 endpoint**（`GET /pets/{id}`）。渲染出的 schema 表和代码示例不参与全文索引；搜索匹配接口的标题、正文、小节和路径，然后链到它自己的页面。
+接口进入搜索索引的依据是它们的 **summary、description、tag 和 endpoint**（`GET /pets/{id}`），但也能按 `operationId` 找到；两个接口共用一个 `operationId` 时，Blume 会在第二个的 `<Operation id>` 和方法以及（同 tag 时）URL 中加上 HTTP 方法。渲染出的 schema 表和代码示例不参与全文索引；搜索匹配接口的标题、正文、小节和路径，然后链到它自己的页面。
 :::
 
 ## 本地规范 [#a-local-spec]
@@ -164,7 +164,11 @@ reference: [
 ],
 ```
 
+来源的分组位于它的路由处，路由上方的每一级文件夹也是一个侧边栏分组。因此请把规范挂到它描述的文件夹上：`route: "/apis/messaging"` 会让来源的分组成为 `messaging` 文件夹自己的分组，并以它的 `label` 命名；而 `"/apis/messaging/openapi"` 会把这个分组嵌套在一个只包含它的 **Messaging** 分组中。
+
 `spec` 是单条目 `sources` 的简写，因此只有在不止一份规范时才需要动 `sources`。当两份规范需要不同的显示选项 —— 比如不同的代码示例集合 —— 改为列出两个 `openapi()` 适配器，各自带自己的 `route`。原生页面旁边若要嵌入 [Scalar](/docs/references/scalar/) 参考，则在列表里另加一个 `scalar()` 适配器。来源按列表顺序解析，两个来源解析到同一路由时，先出现的那个胜出（构建会对被丢弃的那个发出警告）。
+
+[在一个文档站中组合多份 OpenAPI 规范](/guides/multiple-openapi-specs-documentation)就是这样搭建 API 门户的：每个服务的规范有自己的路由和标签页。
 
 ### 按来源的索引 [#per-source-indexing]
 

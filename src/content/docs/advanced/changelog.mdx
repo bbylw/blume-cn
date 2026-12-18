@@ -47,7 +47,35 @@ A big batch of components landed this release — columns, frames, trees, and to
 - 日期遵循配置的 [`dateFormat`](/docs/configuration/)，但会去掉这一行所属分组里已经显示过的年份。
 - 草稿以及标记了 `sidebar.hidden` 的条目会被跳过。
 
-只有当 `/changelog` 路由上还没有别的东西占据时，这个页面才会出现。要用自己的设计替换它，在 `pages/changelog.astro` 添加一个[自定义页面](/docs/advanced/custom-pages/) —— 它会接管该路由，Blume 也就停止生成默认索引。旧时间线所基于的 `<Update>` 组件仍然随包提供，供想在自定义页面里内联渲染更新说明时使用。它不是 MDX 组件之一，所以要在 `.astro` 页面里自行导入：`import Update from "blume/components/content/Update.astro";`。指向 `/changelog` 的头部[标签页](/docs/content/navigation/)会打开这个索引 —— 不需要 `href`。
+页面由可被搜索引擎索引的最新条目决定日期（[`noindex`](/docs/discoverability/metadata/) 发布仍会出现在时间线上，但不计入）：页面底部的 "Last updated" 一行、JSON-LD 中的 `dateModified`，以及 [sitemap](/docs/discoverability/sitemap-and-robots/) 中的 `<lastmod>`。
+
+只有当 `/changelog` 路由上还没有别的东西占据时，这个页面才会出现。
+
+### 编写自己的索引
+
+要在列表上方放些内容 —— 一段介绍、一个订阅源链接、一条关于发布节奏的说明 —— 可以自己写这个页面，并在列表应在的位置放上 `<Changelog />`。列表仍由 Blume 负责，因此你只需要写它没有插槽的部分：
+
+```mdx changelog/index.mdx
+---
+title: Changelog
+description: Every Acme SDK release, newest first.
+mode: center
+---
+
+Every release, newest first. Subscribe to the [RSS feed](/changelog/rss.xml) to follow along.
+
+<Changelog />
+```
+
+`/changelog` 上的内容页面会接管该路由，于是生成的页面让位，渲染你的页面。把它放在 `changelog/index.mdx`，与条目放在一起，这样侧边栏的 Changelog 分组会链接到它 —— 把 `changelog.mdx` 放在文件夹旁边会在侧边栏里多出第二个 Changelog 条目。[`mode: center`](/docs/content/frontmatter/#layout) 会赋予它生成页面的布局 —— 没有侧边栏，没有目录，更宽的居中栏 —— 生成的页面也渲染同一个组件，因此两者不会分歧。列表会在智能体界面（`/changelog.md`、llms-full.txt、MCP `get_page`、搜索）上降级为 Markdown，与生成页面的行为完全一致。
+
+无论标签在哪里，列表始终是默认语言的条目 —— 每个发布它的界面本来都遵循这条规则，因此翻译页面列出的是同一批发版，而不会对存在哪些条目给出不同说法。列表中的日期按页面自己的语言显示。
+
+### 完全替换页面
+
+对于组件无法表达的设计，在 `pages/changelog.astro` 添加一个[自定义页面](/docs/advanced/custom-pages/) —— 它会接管路由，Blume 也就停止生成默认索引。旧时间线所基于的 `<Update>` 组件仍然随包提供，供想在自定义页面里内联渲染更新说明时使用。它不是 MDX 组件之一，所以要在 `.astro` 页面里自行导入：`import Update from "blume/components/content/Update.astro";`。
+
+自己构建列表意味着要复现 `<Changelog />` 所做的一切，包括一件会静默失败的事：来自非文件系统来源的条目（例如 [GitHub Releases](#from-github-releases)）会通过一个平行的 `staged` 集合渲染，因此只读取 `getCollection("docs")` 的页面不会列出它们中的任何一条，也不会有警告。除非你确实需要不同的标记，否则请优先在内容页面中使用 `<Changelog />`。
 
 ## 从 GitHub Releases 引入 [#from-github-releases]
 
@@ -69,6 +97,25 @@ content: {
 ```
 
 release 的名字成为 title，它的 tag 成为 `changelog.version`，发布日期则决定时间线的排序。每个发布页还会得到一段独特的 meta description，由它的更新说明概括而来 —— 去掉 markdown、去掉小节标题和 changeset 的提交哈希前缀、裁剪到 [`blume audit`](/docs/cli/audit/) 检查的搜索摘要长度 —— 而不是回退到站点描述。私有仓库通过 `GITHUB_TOKEN` 环境变量认证。全部选项见 [GitHub Releases](/docs/content/sources/github-releases/)。
+
+## 让条目不进入侧边栏
+
+更新日志条目是普通页面，所以自动生成的侧边栏也会像其它页面一样列出它们：`changelog/` 文件夹，或设置了 `prefix: "changelog"` 的 `githubReleases()` 来源，会变成一个 Changelog 分组，最新条目在前，并随着每次发布增长。上一页/下一页链接也会穿过它，因此最后一个文档页面可以通向最新的发布。
+
+要让条目不出现在文档侧边栏中，请用头部[标签页](/docs/content/navigation/#tabs)而不是[头部操作项](/docs/content/navigation/#header-actions)来链接更新日志：
+
+```ts blume.config.ts
+navigation: {
+  tabs: [
+    { label: "Docs", path: "/" },
+    { label: "Changelog", path: "/changelog" },
+  ],
+}
+```
+
+`/changelog` 标签页会打开索引，不需要 `href`，并接管 `changelog/` 板块：该板块之外的页面不再列出这些发布，它们的上一页/下一页链接也保持在文档之间。条目自己的页面会把发布列表当作侧边栏显示。索引、[RSS 订阅源](#rss-订阅源)、`llms.txt`、sitemap 和搜索仍然会列出每一条目。标签页的 `path` 必须匹配条目所在的文件夹或 `prefix`。`/` 上的 `Docs` 标签页是可选的；它给读者一个返回的标签。
+
+在条目上设置 `sidebar.hidden` 做不到这一点：它会在所有地方取消列出，包括索引和订阅源。
 
 ## RSS 订阅源
 

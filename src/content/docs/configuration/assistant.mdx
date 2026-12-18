@@ -472,7 +472,7 @@ provider: gateway({ model: "openai/gpt-5.5", reasoning: "none" }),
 
 `path` 是读者提问时所在的页面（已服务的 pathname，因此在设置了 `base` 时它与反馈小组件和你的页面浏览量一致），`questionChars` 是问题的长度，`thread` 是对话的 ID（读者清空对话时即为新 ID），`ms` 是从发出问题到最后一个数据块的时间，`chars` 是答案的长度。`status` 是 HTTP 状态码：完全没有收到响应时为 `0`（离线、DNS、CORS）；响应本身正常、但数据流在答案中途断开时为 `200` —— 提供方或凭证错误正是这样暴露出来的，因为后端已经发出了响应头 —— 或者什么都没送达时。在答案中途清空对话不会上报其中任何一种结果。
 
-问题的文本永远不会到达提供方：它是读者自由输入的内容（粘贴的密钥、错误日志、姓名），会违反大多数提供方的服务条款和单值大小限制。它只通过 `blume:track` 这个 DOM 事件传递，作为 `detail.props` 里的 `question`，因此你写的监听器可以自行决定把它转发到哪里。基于 `blume/hooks` 中 `useAssistant` 自建的聊天界面上报同样的事件。没有配置提供方时，内置的提供方调用都是空操作，但 `blume:track` 事件仍会触发，因此监听它的自定义集成照样能收到。
+助手会把问题发送给模型提供方以生成答案。Blume 不会把问题文本放进分析提供方的调用中。本地 `blume:track` 事件会在 `detail.props.question` 中包含该文本，即使没有配置分析适配器也一样，因此请把它当作敏感信息。如果配置了[同意](/docs/configuration/consent/)，本地事件和分析调用都需要获得许可。基于 `blume/hooks` 中 `useAssistant` 构建的自定义界面也适用同样的规则。
 
 ## 速率限制 [#rate-limiting]
 

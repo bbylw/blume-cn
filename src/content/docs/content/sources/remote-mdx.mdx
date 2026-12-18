@@ -34,8 +34,14 @@ mdxRemote({
 });
 ```
 
-私有仓库的 token 从 `GITHUB_TOKEN` 环境变量读取 —— 适配器声明了它，所以未设置时 `blume dev` 和 `blume build` 会发出警告。它绝不会被内联进你的配置或生成的产物中，而且只会发往 GitHub 自己的主机（`api.github.com`、`raw.githubusercontent.com`），绝不会发往自定义的 `url` 基础地址。公共仓库不需要它也能工作。
+远程文件之间的相对链接（`[Errors](./02-errors.mdx)`）会落到被链接文件发布出的页面上，并从路由中去除排序前缀。在渲染后的页面、页面的 [Markdown 副本](/docs/discoverability/markdown/) 和 `llms-full.txt` 中，以及助手读取的内容里都会如此，`blume validate` 也按同样方式检查。
+
+私有仓库的 token 从 `GITHUB_TOKEN` 环境变量读取。它绝不会被内联进你的配置或生成的产物中，而且只会发往 GitHub 自己的主机（`api.github.com`、`raw.githubusercontent.com`），绝不会发往自定义的 `url` 基础地址。公共仓库不需要它也能工作。使用 `github` 时，适配器会声明这个变量，因此未设置时 `blume dev` 和 `blume build` 会发出 `BLUME_MISSING_SECRET` 警告：文件列表通过 GitHub API 获取，未认证时每小时只允许 60 次请求。直接使用 `url` 只读取文件，所以不会事先发出警告；当 `GITHUB_TOKEN` 未设置而 GitHub 以 401、403 或 404 拒绝某个文件时，跳过该文件的警告会说明这个变量未设置。
+
+在 GitHub 上直接阅读的文件常常以 `# Heading` 开头，而 Blume 会把页面的 `title` 渲染成 `<h1>`。当远程页面的第一行是与其 frontmatter `title` 匹配的一级标题，或 frontmatter 没有设置 `title` 时，这个标题会被去掉并用它的文本作为标题，因此页面只显示一个 `<h1>`。与 `title` 不同的首个标题会保留。
 
 远程页面以完整的 MDX 加组件保真度渲染：它们的正文会被实体化到一个隐藏的暂存目录中，并通过 Astro 与你的本地文档一起渲染，所以标注框、标签页以及其它所有 Blume 组件都能继续工作。
 
 和每个远程来源一样，抓取到的页面会被缓存以支持离线构建，并用 `blume sync` 刷新 —— 参见[缓存与离线构建](/docs/content/sources/)。
+
+[从多个 GitHub 仓库搭建一个文档门户](/guides/documentation-multiple-repositories)会用它把每个仓库的 docs 文件夹拉进同一个站点，并固定到某个 release，只在你更改时移动。

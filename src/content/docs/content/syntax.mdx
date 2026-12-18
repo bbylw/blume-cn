@@ -8,7 +8,7 @@ Blume 以标准 Markdown 和 MDX 为基础，提供一套精选过的 GitHub 风
 
 ## 标题 [#headings]
 
-用标题组织页面结构。Blume 会把 frontmatter 的 `title` 渲染为页面标题，所以正文从 `##` 开始 —— `##` 和 `###` 会成为目录中的条目。`##`–`######` 的每个标题还会被包在一个指向自身锚点的链接里，因此读者可以点击标题来复制、收藏，或分享直达该小节的永久链接（悬停时会显出 `#`）。在 `blume.config.ts` 中设置 `markdown: { headingAnchors: false }` 可关闭这一行为。
+用标题组织页面结构。Blume 会把 frontmatter 的 `title` 渲染为页面标题，所以正文从 `##` 开始 —— `##` 和 `###` 会成为目录中的条目。`##`–`######` 的每个标题还会被包在一个指向自身锚点的链接里，因此读者可以点击标题来复制、收藏，或分享直达该小节的永久链接（悬停时会显出 `#`）。在 `blume.config.ts` 中设置 `markdown: { headingAnchors: false }` 可关闭这一行为。自定义锚点见[自定义锚点](#custom-anchors)。
 
 ```md
 ## Section
@@ -34,7 +34,13 @@ Pandoc、kramdown 以及基于 Markdown 的规范工具链所用的 `{#custom-id
 ## Getting started \{#setup\}
 ```
 
-片段链接也可以指向带 `id` 的原生 HTML 元素（`<a id="setup"></a>`）；`blume validate` 既接受标题锚点，也接受这类写法。
+片段链接也可以指向带 `id` 的原生 HTML 元素（`<a id="setup"></a>`）或 `<a name="setup">`。[`blume validate` 参考](/docs/cli/validate)列出了它接受的所有锚点。
+
+标题里的空 `<a>` 就是标题自己的锚点，GitBook 导出（`<a href="#setup" id="setup"></a>`）和 wiki（`<a name="setup"></a>`）就是这样写的。Blume 会把它从标题中取出，并把它的 `id`（没有则用 `name`）赋给标题，因此 `#setup` 链接仍落在那里，标题也保留自己的自链接。同一个标题上的 `[#custom-id]` 标记优先。
+
+```md
+## Getting started <a id="setup"></a>
+```
 
 ### 目录标记 [#table-of-contents-markers]
 
@@ -150,6 +156,14 @@ E = mc^2^ and H~2~O.
 链接到其他页面或外部站点。图片可以写内容文件旁边的相对路径、`public/` 下的任意路径（在站点根路径下提供），或远程 URL。
 
 相对页面链接（`./install`、`../guides/setup`）从该页面自身所在的文件夹解析 —— 对于索引页，就是它所引入的那个文件夹 —— 而指向 Markdown 文件的链接（`./setup.md`、`../intro.mdx`）会落到该文件所发布的页面，并带上它的 `slug`。带点的页面名（例如 `node.js.mdx` 页面写作 `./node.js`）只要在那里发布了页面，就算作页面链接；组件上的字符串 `href`（`<Card href="./install">`）也按同样的方式解析。Blume 会把每一条都写成构建后页面中的根相对路由，所以为 GitHub 或 Docusaurus 编写的链接依然有效，[`blume validate`](/docs/cli/validate/) 也用同样的规则来检查它们。
+
+指向 Markdown 文件的根相对链接（`/guides/setup.md`，VitePress 和 Docsify 的写法）也会从内容根目录找到那个文件并落到它的页面；在[部署 `base`](/docs/deployment#subpath-deploys) 下，以 base 开头的链接会按包含 base 来读取。没有指向内容中任何文件的链接保持原路径，因为 `/guides/setup.md` 也是该页面 [Markdown 副本](/docs/discoverability/markdown#raw-markdown)的 URL。要链接页面的 Markdown 副本而不管文件叫什么，可以写原生 `<a href="/guides/setup.md">`（保留路径），或使用副本的完整 URL。
+
+指向不存在的 Markdown 文件的链接会先尝试另一种扩展名的同名文件。因此把 `setup.md` 重命名为 `setup.mdx` 后，指向 `./setup.md` 的链接仍会落到该文件的页面（包括其 `slug` 和排序前缀），`blume validate` 也会通过。两个名字都没有文件的链接会回退为去掉扩展名的普通相对链接。但无论哪种方式，链接都不再指向真实文件，在把 Markdown 当文件读取的地方（例如 GitHub）会失效。重命名文件时请更新链接中的扩展名。
+
+指向内容旁边非页面文件的链接（`[the spec](./spec.pdf)`、`[data](../files/data.csv)`，或 `[spec]: ./spec.pdf` 这样的引用定义）会随页面发布该文件，构建后的链接指向发布出的副本，并保留 `#page=2` 这类后缀。指向它们的 HTML 元素也一样：`<img>`、`<video>`、`<source>`、`<audio>` 的 `src`，以及 `<a>` 或 `<Card>` 这类组件的 `href`（在 `.md` 中是原始 HTML，在 `.mdx` 中是元素）。这些副本按原样提供，不做图片嵌入的优化。没有指向页面旁边任何文件的相对链接保持路径，因此指向 `public/` 下文件的链接仍然有效。
+
+Astro 无法读取尺寸的 SVG 会按原样提供，而不是让构建失败。Astro 从 `<svg>` 标签读取尺寸，它需要 width 和 height 或 viewBox，并且必须在文件前 1,000 字节内结束；draw.io 导出会把整个图表放进该标签的 `content` 属性，从而超出这个范围。Blume 会在嵌入它的行处警告 `BLUME_SVG_UNOPTIMIZED`。图片仍会显示，只是没有优化后图片携带的固有尺寸；导出时去掉源副本或删除 `content` 属性即可让它被优化。
 
 先阅读[快速上手](/docs/quickstart/)开始吧。
 
@@ -458,7 +472,7 @@ flowchart LR
 ```
 ````
 
-图表在客户端渲染，因此这是仅 MDX 可用的特性；而且 Mermaid 库只会在包含图表的页面上加载 —— 站点里没有图表就完全不会带上它。图表默认使用 Mermaid 的 dagre 布局和 classic 外观；要让单个图表改用其他布局或外观，可以通过 Mermaid front matter（一个带 `layout: elk` 或 `look: neo` 的 `config:` 块）来选择，而 ELK 引擎也只会为需要它的图表加载。本节其余部分是常见类型的图库 —— 完整列表请见 [Mermaid 文档](https://mermaid.js.org/intro/)。
+图表在客户端渲染，因此这是仅 MDX 可用的特性；而且 Mermaid 库只会在包含图表的页面上加载 —— 站点里没有图表就完全不会带上它。图表默认使用 Mermaid 的 dagre 布局和 classic 外观；要让单个图表改用其他布局或外观，可以通过 Mermaid front matter（一个带 `layout: elk` 或 `look: neo` 的 `config:` 块）来选择，而 ELK 引擎也只会为需要它的图表加载。图表会重排到内容列的宽度，宽流程图可以改为纵向布局；仍然太宽时按比例缩小，而在图表 front matter 中设置 `useMaxWidth: false` 会保留自然宽度并允许横向滚动。标签使用主题字体。无法解析的图表会在原位置显示“Could not render this diagram.”，解析错误及其停止行会输出到浏览器控制台，`blume dev` 还会在消息下方打印它。本节其余部分是常见类型的图库 —— 完整列表请见 [Mermaid 文档](https://mermaid.js.org/intro/)。
 
 ### 流程图 [#flowchart]
 
@@ -581,7 +595,7 @@ timeline
 
 ## 提示框 [#callouts]
 
-提示框用于把读者的注意力引向背景信息、建议或风险。写作时使用 `:::type` 指令；可以在方括号里加一个标题，比如 `:::warning[注意]`。这些指令是仅 MDX 可用的特性 —— 在 `.md` 文件里，`:::note` 这一行只会保留为普通文本。
+提示框用于把读者的注意力引向背景信息、建议或风险。写作时使用 `:::type` 指令；可以在方括号里加一个标题，比如 `:::warning[注意]`。标题保留行内格式，因此方括号中的代码、强调和链接都会在标题中渲染。这些指令是仅 MDX 可用的特性 —— 在 `.md` 文件里，`:::note` 这一行只会保留为普通文本，`blume dev`、`blume build` 和 `blume check` 会以 `BLUME_MD_DIRECTIVE` 警告。把页面重命名为 `.mdx` 即可按提示框渲染。
 
 ### Note [#note]
 
@@ -670,6 +684,24 @@ The core theme ships no client framework JS.
 `caution`、`error`、`important` 和 `warn` 这几个名字会分别作为 `warning`、`danger`、`note` 和 `warning` 的别名被接受。
 
 其它名字则不是提示框。它的内容照样会渲染 —— 位于那两行 `:::` 之间，而这两行会按原样留在页面上 —— 所以从别的文档工具沿用过来的 `:::details`，或像 `:::warnig` 这样的拼写错误，都不会把里面的内容藏起来。`blume dev`、`blume build` 和 `blume check` 会以 `BLUME_UNKNOWN_DIRECTIVE` 提示这一点，并列出上面那些提示框类型。
+
+名字要紧跟在冒号后。`::: tip`（带空格，VitePress、VuePress 和 Docusaurus v2 的写法）不是指令，页面会把这一行显示为文本，Blume 会以 `BLUME_DIRECTIVE_SPACED_NAME` 警告。标题放在方括号里：名字后的文本（如 `:::tip Some title`）会打开提示框但永不显示，Blume 会以 `BLUME_DIRECTIVE_OPENING_TEXT` 警告，并给出方括号写法 `:::tip[Some title]`。容器内，冒号后带文字的结束围栏仍会关闭容器，文字被丢弃：`:::warning` 里的 `::: card` 会在此结束提示框，`card` 不会显示，Blume 会以 `BLUME_DIRECTIVE_CLOSING_TEXT` 警告。要把这行作为文本留在提示框内，请像下面那样加长外层围栏，或删除冒号后的文字。
+
+### GitHub 提醒 [#github-alerts]
+
+GitHub 的提醒语法也会渲染成提示框：首行为 `[!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]` 或 `[!CAUTION]`（不区分大小写）的引用。该行标记后的文本会成为标题。
+
+{/* prettier-ignore */}
+> [!TIP]
+> Set `deployment.site` so sitemaps and Open Graph images use absolute URLs.
+
+{/* prettier-ignore */}
+```md
+> [!TIP]
+> Set `deployment.site` so sitemaps and Open Graph images use absolute URLs.
+```
+
+`[!NOTE]` 和 `[!TIP]` 渲染为同名提示框，`[!IMPORTANT]` 作为 note，`[!WARNING]` 作为 warning，`[!CAUTION]` 作为 danger（与 GitHub 的红色一致）。和在 GitHub 上一样，嵌套在另一个引用里的提醒仍是普通引用，其它标记（如 `[!INFO]`）也一样。
 
 要把一个提示框放进另一个里面，就把外层的围栏加长：
 

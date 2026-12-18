@@ -43,7 +43,7 @@ Creates a user and sends them an invite.
 
 ## 演练场与示例 [#playground-and-samples]
 
-页面里的 `ParamField` 会变成 Try it 面板的输入项，就像规范中一个接口的参数那样：`path`、`query` 和 `header` 字段都是参数，`body` 字段拼成 JSON 请求体，而某个字段的嵌套字段（写在它自己的 [`Expandable`](/docs/content/components/) 里）则成为该对象的属性。`type` 为 `string[]` 表示数组；若 `type` 不是 JSON 类型，例如 `enum<string>`，就按字符串发送。字段的 `default` 用来预填请求体，它的 `placeholder` 则是示例里显示的示例值。
+页面里的 `ParamField` 会变成 Try it 面板的输入项，就像规范中一个接口的参数那样：`path`、`query` 和 `header` 字段都是参数，`body` 字段拼成 JSON 请求体，而某个字段的嵌套字段（写在它自己的 [`Expandable`](/docs/content/components/) 里）则成为该对象的属性。`type` 为 `string[]` 表示数组；若 `type` 不是 JSON 类型，例如 `enum<string>`，就按字符串发送。字段的 `default` 用来预填请求体，它的 `placeholder` 则是示例里显示的示例值。两者都以文本书写，因此只要内容能表示该字段类型的值，就会按那个值发送：在 `integer` 字段上写 `placeholder="42"` 会发送 `42`。
 
 面板旁边，页面还会给出 cURL、JavaScript 和 Python 三种请求示例。页面若自带 `RequestExample`，就由它来展示。
 

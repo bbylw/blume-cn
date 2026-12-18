@@ -30,3 +30,5 @@ export default defineConfig({
 ```
 
 API token 来自 `STRAPI_API_TOKEN` 环境变量，并以 bearer token 的形式发送。条目以 `populate=*` 抓取，因此图片会带上自己的 URL（设置 `populate` 可以收窄它），而相对的上传路径（`/uploads/x.png`）会相对于 `url` 解析。只有已发布的条目会被导入 —— `--preview` 会请求草稿（Strapi 5 上是 `status=draft`，Strapi 4 上是 `publicationState=preview`），并把每个从未发布过的文档以 `draft: true` 暂存；已发布的文档则预览其最新的草稿。
+
+[用 Strapi 管理文档网站](/guides/strapi-documentation-website)带你走完整个流程：编辑者在 Strapi 中发布内容，静态站点在每次发布时重新构建，草稿则不会进入生产环境。

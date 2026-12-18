@@ -1,6 +1,6 @@
 ---
 title: 迁移到 Blume
-description: 用一条命令把现有文档站迁移到 Blume
+description: 用一条命令把 Mintlify、Docusaurus、GitBook、MkDocs、ReadMe 或其它文档站迁移到 Blume，并把迁移交给 Codex 或 Claude Code。
 source: https://useblume.dev/docs/migrating
 ---
 
@@ -20,15 +20,27 @@ npx blume migrate fumadocs --codex
 
 写明你要从哪个框架迁移，或者留空、由 Blume 从项目自身的文件里检测。当你写明了某个来源、而项目看起来像另一个时，Blume 会给出警告，并继续使用你写明的那个：
 
-| 来源 | 检测依据 |
-| --- | --- |
-| `mintlify` | `docs.json` 或 `mint.json` |
-| `fumadocs` | `source.config.ts`，或 `package.json` 里的 `fumadocs-core`、`fumadocs-ui`、`fumadocs-mdx` |
-| `docusaurus` | `docusaurus.config.*` |
-| `starlight` | `package.json` 里的 `@astrojs/starlight` |
-| `nextra` | `package.json` 里的 `nextra` |
+| 来源 | 检测依据 | 指南 |
+| --- | --- | --- |
+| `mintlify` | `docs.json` 或 `mint.json` | [从 Mintlify 迁移](/guides/migrate-from-mintlify) |
+| `fumadocs` | `source.config.ts`，或 `package.json` 里的 `fumadocs-core`、`fumadocs-ui`、`fumadocs-mdx` | [从 Fumadocs 迁移](/guides/migrate-from-fumadocs) |
+| `docusaurus` | `docusaurus.config.*` | [从 Docusaurus 迁移](/guides/migrate-from-docusaurus) |
+| `starlight` | `package.json` 里的 `@astrojs/starlight` | [从 Starlight 迁移](/guides/migrate-from-starlight) |
+| `nextra` | `package.json` 里的 `nextra` | [从 Nextra 迁移](/guides/migrate-from-nextra) |
+| `vitepress` | 根目录或 `docs/` 下的 `.vitepress/config.ts`（或 `.mts`、`.js`、`.mjs`），或 `package.json` 里的 `vitepress` | [从 VitePress 迁移](/guides/migrate-from-vitepress) |
+| `vuepress` | 根目录或 `docs/` 下的 `.vuepress/config.ts`（或 `.js`、`.mjs`、`.yml`、`.toml`）、`vuepress.config.*`，或 `package.json` 里的 `vuepress`（或 `vuepress-vite`、`vuepress-webpack`） | [从 VuePress 迁移](/guides/migrate-from-vuepress) |
+| `docus` | `package.json` 里的 `docus`（Docus 3 及以后）或 `@nuxt-themes/docus`（Docus 1）；在 workspace 中请从文档包运行 | [从 Docus 迁移](/guides/migrate-from-docus) |
+| `mkdocs` | `mkdocs.yml`、`mkdocs.yaml`、`zensical.toml`、`properdocs.yml` 或 `properdocs.yaml` | [从 MkDocs Material 迁移](/guides/migrate-from-mkdocs-material) |
+| `mdbook` | 根目录或 `docs/`、`book/` 下的 `book.toml` | [从 mdBook 迁移](/guides/migrate-from-mdbook) |
+| `fern` | `fern/docs.yml` | [从 Fern 迁移](/guides/migrate-from-fern) |
+| `gitbook` | `.gitbook.yaml`、`.gitbook.yml`、`gitbook-docs.yaml`，或 `package.json` 里的 `honkit`、`gitbook-cli`；绝不会只看 `SUMMARY.md` | [从 GitBook 迁移](/guides/migrate-from-gitbook) |
+| `redocly` | `sidebars.yaml`，或 `package.json` 里的 `@redocly/realm` 等 Realm 系列包；绝不会只看 `redocly.yaml` | [从 Redocly 迁移](/guides/migrate-from-redocly) |
+| `readme` | `docs/`、`reference/`、`recipes/` 或 `custom_pages/` 下的 `_order.yaml`；用 `rdme` 上传的仓库需要写明来源 | [从 ReadMe 迁移](/guides/migrate-from-readme) |
+| `docsify` | `package.json` 里的 `docsify-cli` 或 `docsify`；没有 `package.json` 的站点需要写明来源 | [从 Docsify 迁移](/guides/migrate-from-docsify) |
+| `jekyll` | 根目录或 `docs/` 下的 `_config.yml`，在 Blume 检测到的其它所有来源之后检查 | [从 Just the Docs 迁移](/guides/migrate-from-jekyll) |
+| `github-wiki` | 从不自动检测：wiki 没有配置文件，请写明来源 | [从 GitHub wiki 迁移](/guides/migrate-from-github-wiki) |
 
-每个来源在手册里都有各自的映射参考。用别的东西构建的站点同样能迁移：不写来源地运行该命令，agent 会先给整个仓库做一份清单，然后依据手册里的通用规则动手。
+检测会检查你运行命令所在的文件夹。每个来源在手册里都有各自的映射参考，其中几个还带有 codemod，由 agent 先运行来完成机械性改写，这样它自己的精力就能集中在需要判断的地方。用别的东西构建的站点同样能迁移：不写来源地运行该命令，agent 会先给整个仓库做一份清单，然后依据手册里的通用规则动手。
 
 ## agent 会做什么
 
@@ -37,7 +49,7 @@ agent 会按手册的工作流，从来源的配置一路走到一次通过的�
 1. 写入 `blume.config.ts`，只映射你来源里声明过的部分，其余交给 Blume 的默认值覆盖。
 2. 把内容重组为[文件系统导航](/docs/content/navigation/)，把按文件夹排序的文件（Fumadocs 的 `meta.json`、Nextra 的 `_meta`）转成 `meta.ts`。
 3. 重写页面：frontmatter 转成 Blume 的 schema，callout 提示框转成[指令](/docs/content/syntax/)，图标换成 Lucide，代码片段改为内联。
-4. 为每一个改动的 URL 添加一个[重定向](/docs/deployment/)，这样不会有任何链接失效。
+4. 为每一个改动的 URL 添加一个[重定向](/docs/deployment/)，这样不会有任何链接失效。Docsify 的 `#/` URL 永远不会到达服务器，因此对于这些 URL，它会添加一个小脚本来把每个旧地址送到新页面。GitHub wiki 的 URL 留在 github.com 上，无法重定向，因此 agent 会把每个页面映射到它的新路由，并准备你可以推送到旧 wiki 的链接存根。
 5. 把 `package.json` 的脚本指向 `blume dev` 和 `blume build`，并用 `blume` 替换掉旧框架的依赖。
 6. 反复运行 `blume build` 和 `blume validate`，直到两者都通过。
 

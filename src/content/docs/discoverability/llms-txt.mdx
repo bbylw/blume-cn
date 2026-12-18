@@ -14,8 +14,8 @@ agents: {
 
 启用期间，`blume build` 会向站点根目录写出两个文件：
 
-- **`/llms.txt`** —— 一份紧凑索引：先是站点标题和描述，然后是每个页面的带链接列表并附上摘要，按与侧边栏对应的分区组织 —— 文件夹和分组会变成标题，因此智能体看到的是文档的结构，而不是一整块平铺的内容。
-- **`/llms-full.txt`** —— 全部内容合集：每个页面的完整 Markdown 正文，连同它的源 URL，集中在单个文件里。
+- **`/llms.txt`** —— 一份紧凑索引：先是站点标题和描述，然后是每个页面的带链接列表并附上摘要（即 meta description：页面设置了 `seo.description` 时用它，否则用 `description`），按与侧边栏对应的分区组织 —— 文件夹和分组会变成标题，因此智能体看到的是文档的结构，而不是一整块平铺的内容。分区顺序跟随头部[标签页](/docs/content/navigation/)的顺序，因此当标签页把文档放在前面时，文档会排在很长的更新日志之前；[自定义页面](/docs/advanced/custom-pages/)会列在它所在板块的标签页之下（或列在 **Pages** 下）。
+- **`/llms-full.txt`** —— 全部内容合集：每个页面的完整 Markdown 正文，连同它的源 URL，集中在单个文件里，顺序与 `llms.txt` 列出的相同。
 
 草稿、在侧边栏中隐藏的页面（`sidebar.hidden`，或顶层的 `hidden` 简写）以及 `noindex` 页面都会被排除 —— 唯独生成的 API 参考页例外，它们在这两个文件中的去留由下面的 `openapi` 决定，而不是由 `noindex` 决定。设置 [`deployment.site`](/docs/deployment/)，让链接和源 URL 解析为绝对地址。
 

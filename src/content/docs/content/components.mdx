@@ -6,6 +6,8 @@ source: https://useblume.dev/docs/content/components
 
 Blume 自带一套无障碍、可换主题的组件，在任何 `.mdx` 页面上都能用，且**无需 import**。下面每个组件都配有实时预览和它的源码。这些组件是原生的、不依赖 React；只有当你的项目用到 React 时才会启用 React——项目里出现任何 `.tsx` 或 `.jsx` 文件、一个 React [交互岛](/docs/content/islands/)、[`<Component>`](#component) 示例，或[组件覆盖](/docs/configuration/customization/)——或者启用了[助手](/docs/configuration/assistant/)时。
 
+组件会忽略自己不接受的 prop。大多数组件会显示 children，所以其它文档工具的写法可能渲染为空：VitePress 的 `<Badge type="tip" text="beta" />` 是一个没有 children 的 Badge，什么都不会显示。Blume 会对给了自己不接受的 prop 且没有 children 的组件发出 `BLUME_UNKNOWN_PROP` 警告，并列出它真正接受的 prop。请改为把内容写在标签之间：`<Badge>beta</Badge>`。
+
 ## Card 与 CardGroup
 
 卡片用一个图标、标题和一段简短说明把读者引向某个目的地。用 `CardGroup` 把它们排成响应式网格。落地页、章节索引和“下一步”这类地方都适合用它们——凡是引导读者继续往前走的地方。
@@ -31,7 +33,7 @@ Blume 自带一套无障碍、可换主题的组件，在任何 `.mdx` 页面上
 
 `Card` 接受 `title`、可选的 `href`（不传就是不可点击的卡片），以及取自 Blume 内置图标集的 `icon`。`CardGroup` 接受 `cols`（默认 `2`）。
 
-卡片还接受 `img`（横跨顶部的图片，或配合 `horizontal` 从 `sm` 断点起与文字并排）、`cta`（文字下方用强调色显示的一行行动号召）、`arrow`（标题与 CTA 之后的一个箭头；默认只对外链显示）、`type`（像提示框那样给卡片着色并挑选匹配的图标：`note`、`info`、`tip`、`check`、`warning` 或 `danger`），以及 `color`（给图标用的任意 CSS 颜色）。
+卡片还接受 `img`（横跨顶部的图片，或配合 `horizontal` 从 `sm` 断点起与文字并排），像 Markdown 图片路径那样给出：页面旁边的文件（`./cover.png`）、`public/` 下的路径或 URL；`cta`（文字下方用强调色显示的一行行动号召）、`arrow`（标题与 CTA 之后的一个箭头；默认只对外链显示）、`type`（像提示框那样给卡片着色并挑选匹配的图标：`note`、`info`、`tip`、`check`、`warning` 或 `danger`），以及 `color`（给图标用的任意 CSS 颜色）。
 
 ## Steps [#steps]
 
@@ -61,7 +63,7 @@ Blume 自带一套无障碍、可换主题的组件，在任何 `.mdx` 页面上
 
 ## Tabs [#tabs]
 
-在原地切换等价的同类内容——不同语言的变体、各操作系统的命令，或不同的实现路线——而不必把一切都堆在页面上。每个 `Tab` 接受一个 `title`。
+在原地切换等价的同类内容——不同语言的变体、各操作系统的命令，或不同的实现路线——而不必把一切都堆在页面上。每个 `Tab` 接受一个 `title`，以及可选的 `id`。
 
 **macOS**
 
@@ -82,7 +84,7 @@ Blume 自带一套无障碍、可换主题的组件，在任何 `.mdx` 页面上
 
 标题相同的标签会一起切换——在一个分组里选了“macOS”，所有带 macOS 标签的分组都会跟着变。加上 `syncKey` 可以限定这种同步范围：只有共享同一个 key 的分组才会一起切换，这样碰巧标题相同的无关分组仍保持独立；或者用 `sync={false}` 让某个分组完全不参与。
 
-当前标签会写入 URL hash，因此链接会打开对应标签；传 `hash={false}` 则不去动 URL。当没有链接或同步选中项决定初始标签时，`defaultTabIndex` 决定先打开哪个标签（从零开始计数，默认 `0`）。`dropdown` 会把标签条换成下拉菜单（仅在带边框的布局中生效），`borderBottom={false}` 去掉标签条下方那条分隔线，每个 `Tab` 还接受一个显示在标题之前的 `icon`。
+当前标签会写入 URL hash，使用它的 `id`，否则使用转成 slug 的标题（`#windows`），因此链接会打开对应标签；传 `hash={false}` 则不去动 URL。当没有链接或同步选中项决定初始标签时，`defaultTabIndex` 决定先打开哪个标签（从零开始计数，默认 `0`）。`dropdown` 会把标签条换成下拉菜单（仅在带边框的布局中生效），`borderBottom={false}` 去掉标签条下方那条分隔线，每个 `Tab` 还接受一个显示在标题之前的 `icon`。
 
 **macOS**
 
@@ -128,6 +130,22 @@ pip install acme-commerce
 ````
 
 在读者另选一个视图之前，显示的是第一个视图。Blume 会跨页面记住用视图写法页面上的这个选择，并把它以 `?view=Python` 写入 URL，因此链接会打开同一个视图。指向视图内部某个标题的链接会打开该视图。当页面大部分内容都随选择变化时用 `<View>`，只有一小部分变化时用 [Tabs](#tabs)。面向 agent 的 Markdown 会包含每个视图，各自归在自己的名字之下。
+
+## Callout
+
+`<Callout>` 是[提示框指令](/docs/content/syntax/#callouts)背后的组件：`:::warning[Heads up]` 会渲染为 `<Callout type="warning" title="Heads up">`。当提示框需要自己的图标或颜色（指令无法设置）时，请直接写这个组件。
+
+<Callout type="tip" title="Ship it" icon="rocket">
+  Run `blume build` before you deploy.
+</Callout>
+
+```astro
+<Callout type="tip" title="Ship it" icon="rocket">
+  Run `blume build` before you deploy.
+</Callout>
+```
+
+`type` 设置着色和默认图标：`note`、`info`（默认）、`tip`、`success`（或 `check`）、`warning` 或 `danger`。别名 `caution`、`error`、`important` 和 `warn` 只适用于 `:::` 形式。`title` 添加加粗的首行。`icon` 替换类型对应的图标，接受与 [`<Icon>`](#icon) 相同的输入：Lucide 名称、图片路径或 URL，或内联 SVG。`color`（任意 CSS 颜色）替换类型对应的着色：边框、图标和正文文字都会在页面背景上采用该颜色。
 
 ## Badge
 
@@ -295,7 +313,7 @@ Tailwind v4 设计令牌。
 
 ## CodeGroup [#codegroup]
 
-把几个代码块归到一个带标签页的切换器里——每种语言或每个文件一个标签页。标签文字就是每个代码块的标题（语言之后的那部分文字），分组的复制按钮位于标签栏上，复制的是当前显示的那个代码块。加上 `dropdown` 可以改用菜单而不是标签栏来切换。
+把几个代码块归到一个带标签页的切换器里——每种语言或每个文件一个标签页。标签文字就是每个代码块的标题（语言之后的那部分文字），没有标题时则用语言的名称（`TypeScript`、`Python`），分组的复制按钮位于标签栏上，复制的是当前显示的那个代码块。加上 `dropdown` 可以改用菜单而不是标签栏来切换。
 
 ```ts TypeScript
 export const greet = (name: string) => `Hello, ${name}`;
@@ -362,7 +380,7 @@ Frame 会居中并为视觉内容添加图注。
 
 ## YouTube
 
-把 YouTube 视频嵌进一个响应式的、对隐私友好的（`youtube-nocookie.com`）16:9 画面中，并且不加载任何客户端 JavaScript。传入视频 `id` 或完整的 `url`，再加上可选的 `title`（用于无障碍）和以秒为单位的 `start` 起始时间。
+把 YouTube 视频嵌进一个响应式的、对隐私友好的（`youtube-nocookie.com`）16:9 画面中，并且不加载任何客户端 JavaScript。传入视频 `id` 或完整的 `url`，再加上可选的 `title`（用于无障碍）和以秒为单位的 `start` 起始时间。播放列表的 `url`（`youtube.com/playlist?list=…` 或 `youtube.com/embed/videoseries?list=…`）会嵌入整个播放列表。
 
 [Big Buck Bunny](https://www.youtube.com/watch?v=aqz-KE-bpKQ)
 
@@ -455,7 +473,7 @@ Hover the <Tooltip tip="A set of protocols software uses to communicate." headli
 
 ## Prompt [#prompt]
 
-一行内容，由标签和复制按钮组成。`description`（Markdown）是可见的标签；正文则是提示词本身——默认隐藏，按下 **Copy prompt** 按钮时连同其中的链接、列表和代码一起以 Markdown 形式复制到剪贴板。`actions` 控制按钮（例如 `["copy", "cursor"]`）。
+一行内容，由标签和复制按钮组成。`description`（Markdown）是可见的标签；正文则是提示词本身——默认隐藏，按下 **Copy prompt** 按钮时连同其中的链接、列表和代码一起以 Markdown 形式复制到剪贴板。它的标点会按你输入的原样复制：直引号、`--` 和 `...` 保持原样，而页面其处的散文则会显示成弯引号、破折号和省略号。`actions` 控制按钮（例如 `["copy", "cursor"]`）。
 
 **让模型为某个接口编写文档。**
 
@@ -770,6 +788,8 @@ import CodeBlock from "blume/components/content/CodeBlock.astro";
 ```
 
 `title` 设置标题栏上的文字——比如一个文件名——否则那里显示的是语言名；`icons={false}` 会隐藏语言的品牌图标，就像围栏代码可以通过 [`markdown.code.icons`](/docs/content/syntax/) 做到的那样。
+
+不传 `code` 时，`CodeBlock` 会原样渲染它的 children，因此把围栏代码块包在 `<CodeBlock>…</CodeBlock>` 里（Fern 和 Mintlify 的写法）会把它作为围栏显示。此时 `title` 和其它 prop 不适用：请把[标题](/docs/content/syntax/#code-blocks)写在语言之后。
 
 若想自己对 HTML 字符串做高亮（例如在你自己的组件内部），从 `blume/markdown` 导入底层辅助函数：
 

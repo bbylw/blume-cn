@@ -40,6 +40,7 @@ export default defineConfig({
 | `amplitude()` | [Amplitude](#amplitude) | `key` |
 | `clarity()` | [Microsoft Clarity](#microsoft-clarity) | `id` |
 | `clearbit()` | [Clearbit](#clearbit) | `key` |
+| `clics()` | [Clics](#clics) | `projectId` |
 | `cloudflare()` | [Cloudflare Web Analytics](#cloudflare-web-analytics) | `token` |
 | `databuddy()` | [Databuddy](#databuddy) | `clientId` |
 | `fathom()` | [Fathom](#fathom) | `site` |
@@ -50,6 +51,7 @@ export default defineConfig({
 | `hotjar()` | [Hotjar](#hotjar) | `id` |
 | `logrocket()` | [LogRocket](#logrocket) | `id` |
 | `mixpanel()` | [Mixpanel](#mixpanel) | `token` |
+| `notra()` | [Notra](#notra) | `webKey` |
 | `oneDollarStats()` | [OneDollarStats](#onedollarstats) | — |
 | `pirsch()` | [Pirsch](#pirsch) | `code` |
 | `plausible()` | [Plausible](#plausible) | `domain` |
@@ -150,6 +152,20 @@ analytics: [
 
 `domain` 会变成 `data-domain`，`host` 决定 `/js/script.js` 从哪里加载。其它任何选项都会变成标签上对应的 `data-` 属性（`api: "/api/event"` → `data-api`）。把额外行为编进文件名的脚本变体（`script.outbound-links.js` 等）是另一个标签；要加载它们请用 [`script()`](#custom-scripts)。
 
+## Clics [#clics]
+
+把 [Clics 面板](https://platform.clics.dev)中 **Configure → Tracking** 里的**项目 ID** 传给 `clics()`。Blume 会添加 [Clics 浏览器追踪器](https://docs.clics.dev/installation-guides)，并带上必需的 `data-project-id` 属性。
+
+```ts blume.config.ts lineNumbers
+import { clics } from "blume/analytics";
+
+analytics: [clics({ projectId: "YOUR_PROJECT_ID" })],
+```
+
+追踪器会自动统计页面加载和客户端导航（包括 Blume 的客户端路由器），因此不要再添加第二个页面浏览钩子。它默认也会追踪外链点击；设置 `disableOutboundLinks: true` 可关闭这些事件。对于在 localhost 上预览的生产构建，可设置 `allowLocalhost: true`；普通的 `blume dev` 不会加载分析。
+
+Blume 的[自定义事件](#custom-events)不会送达 Clics：它的浏览器追踪器没有可用于转发这些事件的全局函数。要发送自己的事件，请在自己的客户端代码中调用 `@clicsdev/tracker` 的 [`track()` 助手](https://docs.clics.dev/custom-events)。
+
 ## Fathom [#fathom]
 
 把**站点 ID**（取自 [Fathom](https://usefathom.com) 中该站点的脚本设置）传给 `fathom()`。
@@ -194,6 +210,23 @@ analytics: [
 ```
 
 `clientId` 会变成 `data-client-id`。其它任何选项都会变成标签上对应的 `data-` 属性，所以要按属性的写法用 kebab-case 命名（`track-web-vitals`、`track-errors`、`track-outgoing-links`、`api-url` 等）。Databuddy 会忽略 `trackWebVitals` 这类 camelCase 名字。取值都是字符串：开关用 `"true"` 或 `"false"`，`skip-patterns` 和 `mask-patterns` 用一个 JSON 数组。其它列表形式的取值会被 Databuddy 当作空值。
+
+## Notra [#notra]
+
+复制项目的**公开 Web 密钥**（`nwk.…`，位于 [Notra](https://usenotra.com) 的 **Settings → Tracking**）并传给 `notra()`。
+
+```ts blume.config.ts lineNumbers
+analytics: [notra({ webKey: "nwk.xxxxxxxxxxxxxxxx" })],
+```
+
+Blume 会加载 [`@usenotra/sdk`](https://www.npmjs.com/package/@usenotra/sdk) 所固定的 notra.js 构建及其 Subresource Integrity 哈希。只要脚本改变一个字节，浏览器就会拒绝运行；哈希不需要你设置，Blume 发版时会更新固定版本。notra.js 不使用 cookie 统计访客，并会自行跟随客户端导航。
+
+- `errors: true` 加载 `notra.plus.js`，同时报告 JavaScript 错误。
+- `hash: true` 在 `#fragment` 每次变化时都计一次页面浏览。Blume 没有 hash 路由，因此这会把每次目录点击、标签页切换和展开折叠都算进去。除非你自己的页面按 hash 路由，否则请保持关闭。
+- `endpoint` 是自托管或代理接收端点的源：它在 `/api/` 下提供脚本，并从 `/api/collect` 接收页面浏览。标签会请求固定版本的 `/api/notra.<build>.js`，文件名会随固定版本变化。如果它只提供 `/api/notra.js` 或其它构建，请设 `pinned: false`。
+- `src` 用自己的脚本 URL 替代 Notra 的构建，因此 `endpoint`、`errors` 和 `pinned` 不再选择文件；`integrity` 设置它的哈希。根相对的 `src` 指向 `public/` 中的文件，因此会像[自定义脚本](#custom-scripts)一样带上 [`deployment.base`](/docs/deployment#subpath-deploys)。
+- `api` 指定页面浏览发往的位置。设置 `endpoint` 或 `src` 但没有 `api` 时，notra.js 会向其脚本来源的 `/api/collect` 发送，而不是发送给 Notra。在静态站点上，`public/` 中的 notra.js 副本在你设置 `api: "https://ingest.usenotra.com/api/collect"` 之前不会记录任何数据。
+- 没有 `src` 时，`pinned: false` 会加载未固定版本的 `notra.js`（或 `notra.plus.js`）。与你自己的 `src` 一样，除非设置 `integrity`，否则它不带完整性哈希。
 
 ## OneDollarStats [#onedollarstats]
 
@@ -392,6 +425,9 @@ analytics: [
 | `cloudflare()` | 其它任意选项 | — | 原样写进 beacon 的 `data-cf-beacon` JSON。 |
 | `databuddy()` | `clientId` | — | Databuddy 客户端 ID。必填。 |
 | `databuddy()` | 其它任意选项 | — | 渲染为标签上的 `data-` 属性。 |
+| `clics()` | `projectId` | — | Clics 项目 ID。必填。 |
+| `clics()` | `disableOutboundLinks` | — | 设为 `true` 关闭外链点击追踪。 |
+| `clics()` | `allowLocalhost` | — | 设为 `true` 允许在 localhost 预览的生产构建中统计。 |
 | `fathom()` | `site` | — | Fathom 站点 ID。必填。 |
 | `fathom()` | `spa` | `"auto"` | Fathom 的历史变化追踪（`data-spa`）。 |
 | `fathom()` | 其它任意选项 | — | 渲染为标签上的 `data-` 属性。 |
@@ -411,6 +447,14 @@ analytics: [
 | `mixpanel()` | `token` | — | Mixpanel 项目 token。必填。 |
 | `mixpanel()` | `region` | `us` | 数据驻留区域：`us`、`eu` 或 `in`。 |
 | `mixpanel()` | 其它任意选项 | `track_pageview: "url-with-path-and-query-string"` | 原样合并进 `mixpanel.init` 的选项。 |
+| `notra()` | `webKey` | — | Notra 公开 Web 密钥（`nwk.…`）。必填。 |
+| `notra()` | `errors` | — | 设为 `true` 时加载 `notra.plus.js` 并报告 JavaScript 错误。 |
+| `notra()` | `hash` | — | 设为 `true` 在 URL 的 `#fragment` 变化时计一次页面浏览。 |
+| `notra()` | `endpoint` | — | 自托管或代理接收端点的源，在 `/api/` 下提供脚本并从 `/api/collect` 接收页面浏览。 |
+| `notra()` | `src` | — | 用自己的脚本 URL 替代 Notra 的构建文件。 |
+| `notra()` | `integrity` | — | 脚本的 Subresource Integrity 哈希。 |
+| `notra()` | `pinned` | — | 设为 `false` 加载未固定版本的 `notra.js`。 |
+| `notra()` | `api` | — | 页面浏览发往的位置。 |
 | `oneDollarStats()` | `hostname` | — | 所有主机上每个事件都以此主机名上报。 |
 | `oneDollarStats()` | 其它任意选项 | — | 渲染为标签上的 `data-` 属性（`"hash-routing": "false"` 不会写出）。 |
 | `pirsch()` | `code` | — | Pirsch 识别代码。必填。 |
@@ -430,6 +474,10 @@ analytics: [
 | `script()` | `strategy` | — | 外部脚本用 `async` 或 `defer`。 |
 | `script()` | `attributes` | — | 展开到 `<script>` 标签上的额外 HTML 属性。 |
 
+根相对的 `src` 指向 `public/` 中的文件（`public/js/redirects.js` 写作 `src: "/js/redirects.js"`），因此在 [`deployment.base`](/docs/deployment#subpath-deploys) 下会像链接一样带上 base：`base: "/docs"` 时标签加载 `/docs/js/redirects.js`。已经以 base 开头的 `src` 保持原样，绝对 URL 或协议相对 URL 则原样通过，因此站点 base 之外提供的脚本使用完整 URL。
+
 ## 自定义事件 [#custom-events]
+
+只有读者给出同意后才会发送事件（设置 [`consent`](/docs/configuration/consent/) 时）；在没有同意的情况下产生的事件会被丢弃，而不是排队等待。
 
 Blume 的页面反馈（`feedback`，以及开启[书面反馈](/docs/configuration/)时的 `feedback_comment`）、[搜索](/docs/configuration/search/)（`search`、`search_select`）和[朗读](/docs/configuration/narration/)播放器（`narration_play`、`narration_complete`），会通过每个已配置且带客户端 API 的适配器发送自定义事件 —— PostHog、Mixpanel、Heap、Segment、Hightouch、Amplitude、LogRocket、Adobe、Google Analytics、Google Tag Manager（作为 `window.dataLayer` 上的一次 `{ event }` push）、Plausible、Databuddy、Fathom、OneDollarStats（每个属性值都作为字符串）、Pirsch、Clarity、Hotjar 和 Vercel。Cloudflare 和 Clearbit 没有事件 API。每个事件还会作为 `blume:track` CustomEvent 在 `window` 上触发，其 `detail` 里带有 `{ event, props }`，因此一个 `script()` 适配器可以把它转发到别处。关于部署构建好的站点，见[部署](/docs/deployment/)。

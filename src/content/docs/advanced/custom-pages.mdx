@@ -194,7 +194,26 @@ const { config } = data;
 
 语言切换器是例外。自定义页面只在自己的路由上提供服务，因此 Blume 无法知道其它哪些语言也有它的版本，除非你显式传入，否则头部不会显示切换器：`localeSwitch` 为每种语言接收一个条目 —— `{ code, label, dir, href, current, untranslated }` —— 指向你为那种语言构建的页面。
 
-[面向 agent 发现的 head 链接](/docs/discoverability/agent-discovery/)同样会带上：布局会读取已解析的配置，因此自定义页面无需传 prop 就带有与文档页面相同的 `describedby`、`ai-catalog` 和 `ard` 链接。首页还会把自己的 `/index.md` Markdown 镜像作为 `text/markdown` 备选链接公布出去，因为这个镜像总是存在；其它自定义页面没有镜像，因此也不会公布。传 `discovery={null}` 可以让某一个页面不带这些链接。
+[面向 agent 发现的 head 链接](/docs/discoverability/agent-discovery/)同样会带上：布局会读取已解析的配置，因此自定义页面无需传 prop 就带有与文档页面相同的 `describedby`、`ai-catalog` 和 `ard` 链接。传 `discovery={null}` 可以让某一个页面不带这些链接。
+
+### 面向智能体的自定义页面 [#custom-pages-for-agents]
+
+自定义页面会像内容页面一样触达智能体。Astro 写出 HTML 后，构建会读回每个静态自定义页面，并把它在 `<main>`（你填充的插槽）内渲染的内容转成 Markdown：标题、散文、链接、列表、表格、带替代文字的图片，以及带语言标记的代码块。这份 Markdown 会在页面的 `.md` 和 `.mdx` URL 上提供，并像[内容页面一样](/docs/discoverability/markdown/)响应 `Accept: text/markdown`；页面会列在 [`llms.txt`](/docs/discoverability/llms-txt/) 中它所在头部标签页的板块下，它的 Markdown 也包含在 `llms-full.txt` 中，sitemap 则根据其 JSON-LD 中的 `dateModified` 给它定日期（见下文 `lastModified`）。布局会在 `<head>` 中把 `.md` 副本声明为 `text/markdown` 备选链接。首页保留自己的镜像，也就是 `llms.txt` 索引。
+
+仅靠 CSS 拉开间距的元素（一排 span，或一个链接里的卡片标题和描述）之间会补上一个空格，因为构建后的 HTML 标签之间没有空白；紧挨元素的文本，以及 `pre` 或 `code` 内的所有内容，则精确保留原有间距。读者无法当作文字使用的内容会被排除：脚本、样式、内联 SVG、表单控件和按钮、导航、装饰图片（`alt=""`），以及对读者隐藏的任何内容（`hidden`、`aria-hidden="true"`、`inert`）。用 [`<Visibility for="web">`](/docs/content/components/#visibility) 渲染出的属性标记其它只在网页上显示的元素（例如行动号召按钮或交互式演示）也可以把它们排除。同一个属性设为 `agents` 时，即使元素在页面上是隐藏的也会保留：
+
+```astro pages/pricing.astro lineNumbers
+<section data-blume-visibility="web">
+  <SignUpForm />
+</section>
+<p data-blume-visibility="agents" hidden>
+  Prices are in US dollars and exclude tax.
+</p>
+```
+
+传 `ai={{ exclude: true }}` 可以让整个页面不出现在智能体界面上，与内容页面的 frontmatter `ai.exclude` 相同。`noindex` 页面和动态 `[param]` 路由会自动排除。你在 `public/` 中以页面 `.md` 路径发布的文件会覆盖生成的那一份。
+
+页面在 `llms.txt` 中的那一行取它的 `<title>`，并去掉末尾表示站点名的部分：在标题为 Acme 的站点上，"Pricing — Acme" 会列为 "Pricing"，而 "Acme for Teams — Plans and pricing" 保持不变。
 
 传 `transparentHeader` 可以让头部起始时是透明的、外壳部分为白色，这样它能压在页面顶部的深色 hero 之上；页面一滚动它就变回常见的毛玻璃条，搜索对话框也始终保持页面自己的配色。要看出这个效果，hero 必须延伸到头部下方 —— 用头部的高度（`-mt-16`）把它提上去，并相应补上顶部内边距。
 
@@ -215,7 +234,24 @@ const { config } = data;
 
 只有这一个页面会变 —— 其它每条路由都保留自己生成的卡片 —— 因此这是给首页单独配一张定制分享图的办法。生成的卡片会自行向爬虫声明尺寸和替代文字；换成你自己的 `ogImage` 时，请一并传入 `ogImageAlt` 和 `ogImageSize`，让分享卡得到同样的待遇。
 
-页面还会输出 schema.org JSON-LD —— 与文档页面所带的是同一份 `WebSite` 图谱 —— 这样首页（通常就是一个自定义页面）就不会成为唯一缺少结构化数据的 URL。传 `structuredDataEnabled={config.structuredData}` 可以让它与 [`structuredData`](/docs/discoverability/structured-data/) 配置保持一致，或传 `structuredDataEnabled={false}` 为某一个页面关掉它。
+页面还会输出 schema.org JSON-LD —— 与文档页面所带的是同一份图谱，并在首页上加一个 `WebPage` 节点 —— 这样首页（通常就是一个自定义页面）就不会成为唯一缺少结构化数据的 URL。自定义页面没有内容文件来提供日期，所以传 `lastModified`（日期字符串或 `Date`）可以输出它的 `dateModified`，sitemap 也会读取它；如果没有机器可读的日期，搜索引擎可能会把页面显示的其它日期当作页面日期。传 `published` 可以设置 `datePublished`。传 `structuredDataEnabled={config.structuredData}` 可以让它与 [`structuredData`](/docs/discoverability/structured-data/) 配置保持一致，或传 `structuredDataEnabled={false}` 为某一个页面关掉它。
+
+图谱中其它页面都是 article（`TechArticle`）。传 `structuredDataType` 可以改用别的 schema.org 类型，落地页用 `"WebPage"`，索引页用 `"CollectionPage"`。为你自己渲染的文章传 `pageType="blog"`：它会成为 `BlogPosting`，带上 `og:type: article`，并根据 `published` 和 `lastModified` 生成 `article:published_time` 与 `article:modified_time`，与内容文件夹中的博客文章相同。
+
+页面 `<head>` 中还需要别的东西（订阅源的 `alternate` 链接、它自己的 JSON-LD、预加载）时，把它们放进 `head` 插槽：
+
+```astro pages/blog/index.astro lineNumbers
+<PageLayout {...props}>
+  <link
+    href="/blog/rss.xml"
+    rel="alternate"
+    slot="head"
+    title="Acme blog"
+    type="application/rss+xml"
+  />
+  <!-- page content -->
+</PageLayout>
+```
 
 `page.title` 会被逐字用作文档标题（不会追加 `- siteTitle` 后缀），因为营销页通常有自己的标题。若想让自定义页面拥有完整的文档外壳 —— 侧边栏、目录等等 —— 就把它包进生成页面所用的 `RootLayout`。所需 props 可以直接从 `blume:data` 取：
 

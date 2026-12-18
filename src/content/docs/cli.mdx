@@ -27,7 +27,7 @@ blume <command> [options]
 | [`blume translate`](/docs/cli/translate/) | 用本地 agent CLI 把文档翻译到已配置的语言。 |
 | [`blume version [id]`](/docs/cli/version/) | 把当前文档冻结为一个归档版本（不带 id 时列出已配置的版本）。 |
 | [`blume skill`](/docs/discoverability/agent-discovery/) | 用 Codex 或 Claude Code 为你的文档编写 agent skill，替代自动生成的那一份。 |
-| [`blume migrate [source]`](/docs/migrating/) | 用 Codex 或 Claude Code 把 Mintlify、Fumadocs、Docusaurus、Starlight 或 Nextra 站点迁移到 Blume。 |
+| [`blume migrate [source]`](/docs/migrating/) | 用 Codex 或 Claude Code 把 Mintlify、Docusaurus、GitBook、MkDocs、ReadMe 或其它文档站迁移到 Blume。 |
 | [`blume upgrade`](/docs/upgrading/) | 升级到新的主版本：先升级 `blume`，再列出剩余的配置改动，或把它们交给 Codex 或 Claude Code。 |
 
 ## 通用选项 [#common-flags]
@@ -43,7 +43,7 @@ blume <command> [options]
 - `blume dev --content-dir <dir>` — 扫描另一个内容目录，无需改动 `blume.config.ts`。
 - `blume dev --debug` — 输出详细的 Astro/Vite 日志，便于排查问题。
 - `blume dev --preview` / `blume build --preview` — 包含草稿和未发布的 CMS 内容。
-- `blume build --no-strict` — 即使有诊断错误也照常构建。默认情况下 `blume build` 只要遇到任何错误级诊断就失败（退出码 1），因为 frontmatter 校验未通过的页面会被从产物中丢弃；加上 `--no-strict` 后构建会成功，并报告有多少页面被丢弃。`blume dev --strict` 让开发模式采用同样的快速失败行为。
+- `blume build --no-strict` — 即使有诊断错误也照常构建。默认情况下 `blume build` 只要遇到任何错误级诊断就失败（退出码 1），因为 frontmatter 校验未通过的页面以及无法[解析](/docs/content/#markdown-and-mdx)的 `.mdx` 页面会被从产物中丢弃；加上 `--no-strict` 后构建会成功，并报告有多少页面被丢弃。只有构建本身才会发现的失败，例如页面渲染时抛出异常，仍会让构建失败。`blume dev --strict` 让开发模式采用同样的快速失败行为。
 - `blume build --analyze` — 构建后打印客户端 JavaScript 各包的体积（从大到小）。
 - `blume build --budget-js <kb> --budget-css <kb>` — 当客户端 JavaScript/CSS 总量超出预算时让构建失败，把性能目标变成一道 CI 关卡。
 - `blume build --isolated` — 构建到一个一次性的 `.blume-verify/` 运行时（以及它自己的 `dist/`）中，而不是 `.blume/`，这样正在运行的 `blume dev` 服务器和你真正的 `dist/` 都不会被影响。参见[开发服务器运行时如何校验](#verifying-while-the-dev-server-runs)。
@@ -51,7 +51,7 @@ blume <command> [options]
 - `blume sync --force` — 先丢弃缓存快照，再重新拉取远程源。
 - `blume sync --preview` — 包含草稿和未发布的 CMS 内容。
 - `blume sync --strict` — 遇到诊断即失败。
-- `blume add <item> --force` — 覆盖已存在的文件。
+- `blume add <item> --force` — 覆盖已存在的组件。
 - `blume check --preview` — 检查时包含草稿和未发布的 CMS 内容。
 - `blume check --strict` — 内容诊断与类型错误都导致失败。
 - `blume check --isolated` — 在一次性的 `.blume-verify/` 运行时中做类型检查，使正在运行的 `blume dev` 服务器不受影响。参见[开发服务器运行时如何校验](#verifying-while-the-dev-server-runs)。
@@ -59,6 +59,10 @@ blume <command> [options]
 - `blume eject --force` — 在已经导出的应用上再次导出，覆盖其 `astro.config.mjs` 和 `src/`。
 
 有独立页面的命令会把自己的全部选项都列在那一页：[`blume doctor`](/docs/cli/doctor/)、[`blume validate`](/docs/cli/validate/)、[`blume audit`](/docs/cli/audit/)、[`blume eval`](/docs/cli/evals/)、[`blume translate`](/docs/cli/translate/) 和 [`blume version`](/docs/cli/version/)。`blume validate`、`blume doctor`、`blume audit`、`blume eval` 和 `blume translate` 接受 `--json`，把机器可读的结果打印到 stdout，供 CI 和编辑器集成使用（诊断的数据结构见 [validate](/docs/cli/validate/)）；`build`、`check` 和 `dev` 只向终端输出。每个命令都会拒绝自己不接受的选项，并给出最接近的那一个作为建议、同时列出它真正接受的选项，因此像 `--isolatd` 这样的拼写错误会直接失败，而不会被悄悄忽略。
+
+## 复制源码的许可证
+
+`blume add` 会在复制组件的同时，把 Blume 的 MIT 许可声明放到 `components/blume/LICENSE.blume`。`blume eject` 则把它放在项目根目录的 `LICENSE.blume`。重新分发 Blume 源码时请保留这份声明。两个命令都会保留你项目自己的许可证以及任何已有的 `LICENSE.blume`，即使传了 `--force` 也一样。
 
 ## 开发服务器运行时如何校验 [#verifying-while-the-dev-server-runs]
 
@@ -108,3 +112,5 @@ export BLUME_RUNTIME_DIR=.blume-verify
 ```
 
 没有项目级 `tsconfig.json` 时，只会检查生成的运行时。
+
+构建也会读取这个文件来解析 import，因此无法解析的 `extends` 或 `references` 条目（包未安装、文件被移动、框架本应生成但尚不存在的 tsconfig）会让 `blume build`、`blume dev` 和 `blume check` 以 `BLUME_TSCONFIG_EXTENDS` 停止，并指向写出该条目的行。请安装、恢复或生成该文件，或者删除这个条目。

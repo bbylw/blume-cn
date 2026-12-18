@@ -23,6 +23,8 @@ export default defineComponents({
 
 键就是你在 MDX 里书写的名称（`<Callout>`、`<Pricing>`）。当你 import React 组件时，请使用 `.tsx` 文件名。
 
+首字母大写的标签如果既不是内置组件，也不是[交互岛](/docs/content/islands/)，也不是覆盖项，页面在渲染时会失败，因此 `blume dev`、`blume build` 和 `blume check` 会先把它警告为 `BLUME_UNKNOWN_COMPONENT`：每个标签只警告一次，并列出使用它的每个页面。
+
 ### 引用形式 [#reference-form]
 
 每个覆盖项 —— 无论在 `mdx` 还是 `layout` 中 —— 都接受三种形式：
@@ -103,7 +105,9 @@ export default defineComponents({
 | `PageFooter` | 文章下方的注入点（无内置实现） | `page`、`headings`、`route` |
 | `Footer` | 内容网格之后的[站点页脚](/docs/configuration/)：链接、社交资料、仓库链接和 Cookie 设置 | `footer`、`locale`、`site`、`navigation`、`ui` |
 
-`PageHeader` 和 `PageFooter` 没有内置组件 —— 在你设置它们之前什么都不渲染，这使它们成为放置促销横幅或“最后更新于”提示的便捷注入点。内置的 `Footer` 保存着通往你的仓库和社交资料的唯一链接，因此 `Footer` 覆盖项（配置无法表达的营销型页脚该放的地方）应该保留它们。设置了 `consent` 时，同样要保留重新打开它的入口：任何带 `data-blume-consent-open` 的元素都可以充当 [Cookie 设置](/docs/configuration/consent/)链接。
+`mobile` 变体还会把[页面操作](/docs/content/navigation/#page-actions)作为它的子元素（一个空元素，当宽度低于 1,280px 时操作项会从右侧栏移入其中），所以渲染 `<slot />` 才能让它们在较窄的屏幕上保留。即使页面没有标题，它也会渲染，此时 `headings` 为空，操作项仍会显示。
+
+`PageHeader` 和 `PageFooter` 没有内置组件 —— 在你设置它们之前什么都不渲染，这使它们成为放置促销横幅或“最后更新于”提示的便捷注入点。`PageFooter` 会渲染在 Blume 从你的内容构建的每个页面底部，包括 API 操作页面，后面依次是 `Feedback` 和 `Pagination`。处于 [`custom` 或 `frame` 模式](/docs/content/frontmatter/#layout)的页面会连同它的标题和面包屑一起去掉这块页面末尾区域。`pages/` 下的[自定义页面](/docs/advanced/custom-pages/)渲染的是它自己包裹的布局：`RootLayout` 通过 `layout` prop 接收插槽覆盖项，而 `PageLayout` 没有页面末尾区域。内置的 `Footer` 保存着通往你的仓库和社交资料的唯一链接，因此 `Footer` 覆盖项（配置无法表达的营销型页脚该放的地方）应该保留它们。设置了 `consent` 时，同样要保留重新打开它的入口：任何带 `data-blume-consent-open` 的元素都可以充当 [Cookie 设置](/docs/configuration/consent/)链接。
 
 布局插槽接受与 MDX 覆盖项相同的[三种引用形式](#reference-form)，因此插槽可以是路径字符串，也可以在你想要交互式页头或页脚时使用已 hydration 的描述符（`{ component, client }`）。
 

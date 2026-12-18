@@ -46,7 +46,7 @@ source: https://useblume.dev/docs/discoverability/json-api
 
 `/openapi.json` 处的 **OpenAPI 文档**在每次构建时依据你的配置生成，因此它描述的只有已部署站点实际提供的内容：每个 JSON 端点及其唯一的 `operationId`、带类型的参数和响应 schema，此外还有旁边的纯文本入口 —— [`.md` 镜像](/docs/discoverability/markdown/)、[`llms.txt`](/docs/discoverability/llms-txt/) 和 `llms-full.txt`、[`agent-readability.json`](/docs/discoverability/agent-discovery/) —— 以及启用时的 [MCP 端点](/docs/discoverability/mcp/)。那些依据 OpenAPI 描述来构建工具的框架，得到的触达能力与 MCP 客户端相同。该文档会被 [API catalog](/docs/discoverability/agent-discovery/)、[可读性清单](/docs/discoverability/agent-discovery/)、首页的 `Link` 头（`rel="service-desc"`）以及 `llms.txt` 链出。
 
-这一切都不会影响你自己的 [API 参考](/docs/references/openapi/)：被记录的规范会被渲染成页面，绝不会在 `/openapi.json` 提供，而 catalog 会同时列出两者。你自己发布的 `public/openapi.json` 会接管该路由（JSON 端点仍然保留）。当某个文档分区从 `/api` 命名空间提供（`content/api/overview.md`），或某个自定义页面在 `/api/` 下拥有自己的 rest 路由时，`/api/…` 这个兜底路由会让位，因此这些页面依然优先。
+这一切都不会影响你自己的 [API 参考](/docs/references/openapi/)：被记录的规范会被渲染成页面，绝不会在 `/openapi.json` 提供，而 catalog 会同时列出两者。你自己发布的 `public/openapi.json` 会接管该路由（JSON 端点仍然保留），并给出 `BLUME_PUBLIC_OPENAPI_JSON` 警告：API catalog 仍会把 `/openapi.json` 描述成文档 API 的描述文件，因此智能体会把你的文件当作文档 API 来读。要发布自己的规范文件，请把它放在其它路径，例如 `public/specs/openapi.json`。当某个文档分区从 `/api` 命名空间提供（`content/api/overview.md`），或某个自定义页面在 `/api/` 下拥有自己的 rest 路由时，`/api/…` 这个兜底路由会让位，因此这些页面依然优先。
 
 ## 关闭
 

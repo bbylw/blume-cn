@@ -12,7 +12,7 @@ source: https://useblume.dev/docs/content/frontmatter
 | `description?` | `string` | - | 页面摘要。 |
 | `type?` | `string` | `doc` | 内容类型。blog/changelog 会驱动订阅源。 |
 | `date?` | `string` | - | blog/changelog 订阅源使用的发布日期（ISO 或 YAML 日期）。 |
-| `authors?` | `string \| string[] \| object[]` | - | blog/changelog 内容的作者——一个名字，或带 name 以及可选的 avatar/url 和任意额外字段的对象。保持原样。 |
+| `authors?` | `string \| string[] \| object[]` | - | blog/changelog 内容的作者——一个名字，或带 name 以及可选的 avatar/url 和任意额外字段的对象。会在页面的 JSON-LD 中记为 `Person` 节点；其余字段保持原样。 |
 | `slug?` | `string` | - | 设置页面从内容根目录起的完整路由（guides/setup）。它替换的是文件位置给出的整条路径，而不只是最后一段。出现 . 或 .. 段属于错误：浏览器会把它消解掉，任何链接都无法到达该页面。 |
 | `draft?` | `boolean` | `false` | 不纳入生产构建。 |
 | `deprecated?` | `boolean` | `false` | 标记页面已弃用：它的侧边栏行会加上一个弃用标记（可翻译的 UI 文案）。 |
@@ -74,7 +74,7 @@ sidebar:
   display: page
 ```
 
-`hidden` 会把页面从侧边栏以及上一页/下一页翻页中移除。用在文件夹的 `index` 页面上时，它只移除该页面自己的那一行：分组行仍然链接到该页面，上一页/下一页链接也仍会经过它。
+`hidden` 会把页面从侧边栏以及上一页/下一页翻页中移除，也会把它从 sitemap、搜索和 `llms.txt` 中移除（见[隐藏页面](/docs/content/navigation/#hidden-pages)）。用在文件夹的 `index` 页面上时，它只移除该页面自己的那一行：分组行仍然链接到该页面，因此上一页/下一页链接也仍会经过它，而页面会保留在 sitemap、搜索和 `llms.txt` 中。用在首页（根 `index` 页面）上时，它同样只移除那一行：页面仍会保留在 sitemap、搜索和 `llms.txt` 中。
 
 `display` 设定页面所属文件夹分组的渲染模式（[按分组覆盖](/docs/content/navigation/)），并且只在自动生成的侧边栏中、文件夹的 `index` 页面上才有意义——在其他任何位置（非 index 页面、内容根目录自身的 `index` 页面，或显式 `navigation.sidebar` 下的任何页面）它都没有可配置的分组，Blume 会以 `BLUME_SIDEBAR_DISPLAY_IGNORED` 发出警告。
 

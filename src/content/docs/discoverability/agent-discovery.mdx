@@ -219,7 +219,7 @@ export default defineConfig({
 
 ## WebMCP
 
-[WebMCP](https://webmachinelearning.github.io/webmcp/) 是一项正在兴起的浏览器 API，让页面可以直接把工具注册到智能体浏览器上 —— 不需要单独连接服务器。每个 Blume 页面都会把文档的只读界面注册到页面的模型上下文上：`search_docs`（站内搜索）、`get_page`（某个页面的[原始 Markdown](/docs/discoverability/markdown/)）和 `list_pages`（那份 [`llms.txt`](/docs/discoverability/llms-txt/) 索引）。这段脚本很小，在真正调用某个工具之前不会加载任何搜索机制；在所有还没有该 API 的浏览器里它都会静默失效 —— 目前除 [Chrome 的早期预览](https://developer.chrome.com/blog/webmcp-epp)之外，所有浏览器都属于这一类。它注册到仍在变动的规范所暴露的界面上（`navigator.modelContext` 或 `document.modelContext`），通过 `provideContext` 或按工具的 `registerTool` 来完成。
+[WebMCP](https://webmachinelearning.github.io/webmcp/) 是一项正在兴起的浏览器 API，让页面可以直接把工具注册到智能体浏览器上 —— 不需要单独连接服务器。每个 Blume 页面都会把文档的只读界面注册到页面的模型上下文上：`search_docs`（站内搜索）、`get_page`（某个页面的[原始 Markdown](/docs/discoverability/markdown/)）、`list_pages`（那份 [`llms.txt`](/docs/discoverability/llms-txt/) 索引）、`read_skill`（返回页面的 [agent skill](/docs/advanced/skills/)）和 `navigate_page`（在站点内打开一个页面）。这段脚本很小，在真正调用某个工具之前不会加载任何搜索机制；在所有还没有该 API 的浏览器里它都会静默失效 —— 目前除 [Chrome 的早期预览](https://developer.chrome.com/blog/webmcp-epp)之外，所有浏览器都属于这一类。它注册到仍在变动的规范所暴露的界面上（`navigator.modelContext` 或 `document.modelContext`），通过 `provideContext` 或按工具的 `registerTool` 来完成。
 
 它默认开启；设置 `webmcp: false` 即可退出：
 
@@ -236,7 +236,7 @@ agents: {
 - 站点的标题和描述，以及智能体何时该使用这个 skill
 - 如何把任意页面当作 Markdown 读取，以及在站点提供它们时，`llms.txt`、`llms-full.txt`、[MCP 服务器](/docs/discoverability/mcp/)、JSON API 和更新日志
 - 你的 API 参考
-- 一份按侧边栏顺序排列的文档地图，每个页面都链到它的 Markdown，并附一行描述
+- 一份按侧边栏顺序排列的文档地图，每个页面都链到它的 Markdown，并附一行描述（即页面的 meta description：有 `seo.description` 时用它，否则用 `description`）
 
 这个 skill 以你站点的 `title` 命名（`Acme Docs` 会变成 `acme-docs`）。它覆盖默认语言下的当前版本，不含 API 操作页和更新日志条目（它们各自在地图上方有一行说明），最多列出 200 个页面，其余的指向 `llms.txt`。链接是绝对地址，因此这个 skill 需要 [`deployment.site`](/docs/deployment/)；没有它的构建会跳过这一步。
 

@@ -17,6 +17,10 @@ Blume 会渲染两类文件：
 
 页面只是散文时用 `.md`，需要组件或指令时用 `.mdx`。切换只需重命名文件。
 
+在 `.mdx` 中，`{` 会开始一个 JavaScript 表达式，`<` 会开始一个 JSX 标签，因此在 `.md` 中没问题的文本可能让页面出错：字面花括号、HTML 注释（写成 `{/* … */}`），或没有闭合的元素（写成 `<br />`）。Blume 在读取项目时会解析每个 `.mdx` 页面，因此 `blume dev`、`blume validate`、`blume doctor` 和 `blume check` 会把解析失败的页面报告为 `BLUME_MDX_SYNTAX`，错误指向 MDX 停止解析的行和列；`blume build` 会在编译任何内容之前就停在那里。加上 `--no-strict` 时，构建会略过该页面并构建站点的其余部分。`blume dev` 会保留该页面，打开它时显示错误。
+
+表达式也可能解析成功，但页面渲染时失败，例如页面没有定义 `user` 却写了 `{user.name}`。`blume build` 会把它报告为 `BLUME_MDX_UNDEFINED_NAME`，指向表达式所在行，无论它位于页面还是持有它的[局部片段](/docs/content/includes/)中。要把花括号显示成文本，请转义每个左花括号（`\{`），或把文本放进行内代码。如果是所有页面共享的值，请定义一个[变量](/docs/content/variables/)。
+
 ## 文件与路由 [#files-and-routes]
 
 每个文件按其在内容根目录下的路径映射到一个路由：
@@ -41,7 +45,13 @@ Blume 会渲染两类文件：
 02-installation.mdx  ->  /installation
 ```
 
-名称开头的版本号或 ISO 日期是名称的一部分，而不是顺序标记：`1.2.0.mdx` 的路由是 `/1.2.0`，`2024-01-05-launch.mdx` 的路由是 `/2024-01-05-launch`。只有文件和文件夹名会去掉前缀（Obsidian 仓库里的笔记按文件算）。frontmatter 中的 `slug`，以及来自[内容源](/docs/content/sources/)（比如某个 CMS 或 GitHub Releases）的页面，则保留它们被赋予的名称。
+名称开头的版本号或日期是名称的一部分，而不是顺序标记：`1.2.0.mdx` 的路由是 `/1.2.0`，`2024-01-05-launch.mdx` 的路由是 `/2024-01-05-launch`。Blume 会把以下内容识别为日期：
+
+- ISO 日期 `YYYY-MM-DD`：`2024-01-05.mdx` 的路由是 `/2024-01-05`。
+- 日或月在前的四位年份 `D-M-YYYY` 或 `M-D-YYYY`，日和月可以是一位或两位：`12-05-2022.mdx` 的路由是 `/12-05-2022`。
+- 年和月 `YYYY-MM`：`2024-01.mdx` 的路由是 `/2024-01`。
+
+日期要么结束名称，要么后面跟着 `-`、`_` 或 `.`，与名称的其余规则一致（`2024-01-recap.mdx`）。较早的 Blume 版本会把后两种形式里的第一个数字当作排序前缀，因此 `12-05-2022.mdx` 发布在 `/05-2022`，`2024-01.mdx` 发布在 `/01`。这些旧 URL 现在会重定向到新地址，除非旧地址上另有页面。只有文件和文件夹名会去掉前缀（Obsidian 仓库里的笔记按文件算）。frontmatter 中的 `slug`，以及来自[内容源](/docs/content/sources/)（比如某个 CMS 或 GitHub Releases）的页面，则保留它们被赋予的名称。
 
 排序有多层规则 —— 完整的优先级见[导航](/docs/content/navigation/)。
 

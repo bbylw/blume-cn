@@ -78,7 +78,7 @@ export default defineConfig({
 - `netlify()`、`cloudflare()` 和 `node()` 的用法完全一样。指定一个托管适配器会切换到服务端输出；传 `output: "static"` 则可以在该托管平台上保持静态构建并保留它的平台文件。
 - 只设置了 `site` 或 `base` 的配置保持原样：`deployment: { site, base }` 依然是静态形式。
 - `redirects` 中的 `:name` 路径段和结尾的 `*` 现在会按模式读取，并且在每个托管平台上匹配方式一致（见[模式重定向](/docs/deployment/)）。Blume 1 从不支持模式，只是把它们按书写的样子交给各个托管平台，所以请检查所有含有模式的 `from` 和 `to`。
-- `blume build` 上的 `--adapter`、`--output` 和 `--base` 参数已被移除，传入其中任何一个都会让构建报错停止，并指明取而代之的 `deployment` 设置。请在 `blume.config.ts` 里设置适配器，并且要显式写明：服务端输出不再从平台环境中推断。
+- `blume build` 上的 `--adapter`、`--output` 和 `--base` 参数已被移除，传入其中任何一个都会让构建报错停止，并指明取而代之的 `deployment` 设置。请在 `blume.config.ts` 里设置适配器，并且要显式写明：服务端输出不再从平台环境中推断。过去每次部署都传入不同 `--base` 的 CI 步骤，现在可以在配置里[从环境变量读取它](/docs/deployment/#a-different-base-per-deploy)。
 
 每个适配器的选项见[部署](/docs/deployment/)。
 
@@ -119,6 +119,7 @@ export default defineConfig({
 - `mdx-remote`、`sanity`、`notion` 和 `obsidian` 变成 `mdxRemote()`、`sanity()`、`notion()` 和 `obsidian()`，其余字段原封不动地移进调用里。`{ type: "custom", source }` 变成 `custom(source)`。
 - `content.root`、`content.include` 和 `content.exclude` 仍是单个文件夹的简写，但它们不能再与 `sources` 并列。请把它们移进 `filesystem()` 那一项里。
 - 来自 `githubReleases()` 的发布页现在只发布一种语言，因此多语言站点不再把它们复制到其它每个 locale 的 URL（`/de/changelog/…`）上。如果其它站点链接到那些副本，请为默认 locale 的页面添加[重定向](/docs/deployment/)。
+- Notion 中输入的文本现在会按原样渲染：`notion()` 页面里的组件、`{` 或 Markdown 字符会按输入显示，而不再被当作 MDX 读取。如果你的 Notion 页面包含作为文本输入的组件或 Markdown，请在来源上设置 [`mdx: true`](/docs/content/sources/notion/)（见[在 Notion 中编写 MDX](/docs/content/sources/notion/)）。
 
 ## API 参考
 

@@ -16,7 +16,7 @@ npx skills add haydenbleasel/blume
 
 ## 迁移
 
-`blume-migrate` 把一个已有的文档站迁移到 Blume：Mintlify、Fumadocs、Docusaurus、Starlight、Nextra，或任何其它框架。它以地道的 Blume 为目标，而不是逐行照搬：为每个具名框架提供一份映射参考，为每一个会变动的 URL 配一个重定向，并报告它丢弃了什么。运行它最省事的方式是 [`blume migrate`](/docs/migrating/)，它会检测你的框架，并针对随包分发的那份打开 Codex 或 Claude Code。想在别的 agent 里使用它，请安装：
+`blume-migrate` 把一个已有的文档站迁移到 Blume，支持 Mintlify、Docusaurus、GitBook、MkDocs、ReadMe、[其他具名来源](/docs/migrating/)，或任何其它框架。它以地道的 Blume 为目标，而不是逐行照搬：为每个具名框架提供一份映射参考，为每一个会变动的 URL 配一个重定向，并报告它丢弃了什么。运行它最省事的方式是 [`blume migrate`](/docs/migrating/)，它会检测你的框架，并针对随包分发的那份打开 Codex 或 Claude Code。想在别的 agent 里使用它，请安装：
 
 ```bash
 npx skills add haydenbleasel/blume --skill blume-migrate

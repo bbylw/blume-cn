@@ -1,6 +1,6 @@
 ---
 title: MCP 服务器
-description: 托管一个 Model Context Protocol 服务器，让编码智能体直接检索并阅读你的文档
+description: 托管一个 Model Context Protocol 服务器，让编码智能体直接检索并阅读你的文档 —— 包括工具、资源、发现文档、内容类型与 facet 筛选器、Connect to MCP 菜单，以及它需要的服务端输出。
 source: https://useblume.dev/docs/discoverability/mcp
 ---
 
@@ -16,17 +16,20 @@ agents: {
 ```
 
 | 选项 | 默认值 | 说明 |
-| -------------- | ------- | ------------------------------------------------- |
-| `enabled`      | `false` | 生成并托管 MCP 服务器。                 |
-| `route`        | `/mcp`  | Streamable-HTTP 端点挂载的路径。  |
-| `name`         | title   | 展示给客户端的服务器名称（默认为 title）。 |
-| `instructions` | —       | 传给连接方智能体的可选系统提示。 |
+| --- | --- | --- |
+| `enabled` | `false` | 生成并托管 MCP 服务器。 |
+| `route` | `/mcp` | Streamable-HTTP 端点挂载的路径。 |
+| `name` | title | 展示给客户端的服务器名称（默认为 title）。 |
+| `instructions` | — | 传给连接方智能体的可选系统提示。 |
+| `clients` | `true` | **Connect to MCP** 菜单会安装到哪些客户端。 |
 
 如果该路由已被某个内容页或自定义页面占用，服务器就不会被生成：构建会给出警告，`llms.txt` 和其它[发现文档](/docs/discoverability/agent-discovery/)也会把它排除。
 
+[为文档添加 MCP 服务器](/guides/mcp-server-for-documentation)带你从开启它一直做到部署服务器并连接客户端。
+
 ## 工具与资源
 
-服务器暴露一组只读工具 —— `search_docs`、`get_page`、`list_pages` 和 `get_navigation` —— 并把每个页面作为一个 MCP resource 暴露（`resources/list` 按页面实际提供的 URL 枚举它们，类型为 `text/markdown`，未翻译页面的 i18n 回退副本与 `list_pages` 一样被排除；`resources/read` 返回页面的[面向智能体的 Markdown](/docs/discoverability/markdown/)，与 `get_page` 的输出相同），因此那些按 URI 附加上下文的客户端无需调用任何工具就能浏览文档。它在 `/.well-known/mcp.json` 和 `/.well-known/mcp/server-card.json` 发布发现文档。这份服务器卡片遵循 [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) 的 Server Card 扩展 schema（反向 DNS 形式的 `name`、`remotes` 传输端点），并带有 initialize 形状的兼容字段（`serverInfo`、`capabilities`、`transports`），供按该提案早期版本构建的扫描器使用。每个页面的**连接到 MCP**菜单都提供面向 Claude Code、Cursor、VS Code 和 Codex 的“复制即用”安装方式（当 [`deployment.site`](/docs/deployment/) 已设置后出现）。
+服务器暴露一组只读工具 —— `search_docs`、`get_page`、`list_pages` 和 `get_navigation` —— 并把每个页面作为一个 MCP resource 暴露（`resources/list` 按页面实际提供的 URL 枚举它们，类型为 `text/markdown`，未翻译页面的 i18n 回退副本与 `list_pages` 一样被排除；`resources/read` 返回页面的[面向智能体的 Markdown](/docs/discoverability/markdown/)，与 `get_page` 的输出相同），因此那些按 URI 附加上下文的客户端无需调用任何工具就能浏览文档。它在 `/.well-known/mcp.json` 和 `/.well-known/mcp/server-card.json` 发布发现文档。这份服务器卡片遵循 [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) 的 Server Card 扩展 schema（反向 DNS 形式的 `name`、`remotes` 传输端点），并带有 initialize 形状的兼容字段（`serverInfo`、`capabilities`、`transports`），供按该提案早期版本构建的扫描器使用。每个页面的**连接到 MCP**菜单都提供面向 Claude Code、Cursor、VS Code 和 Codex 的“复制即用”安装方式（当 [`deployment.site`](/docs/deployment/) 已设置后出现），你也可以[选择它列出的客户端](#connect-to-mcp-menu)。
 
 `search_docs` 使用自己的全文索引，因此无论你的[搜索](/docs/configuration/search/)提供方是什么它都能工作 —— 即使设了 `search: false` 也可以。MCP 服务器与页面内搜索是两个彼此独立的功能。
 
@@ -49,6 +52,37 @@ agents: {
 ```
 
 `filters` 中的每一项都必须匹配（结果会带上自己的 facet 值，`list_pages` 也会显示每个页面的值），因此知识库无需自建服务器，就能驱动渐进披露式的智能体工作流 —— 先列出强制标准，再只在其中检索。
+
+## Connect to MCP 菜单 [#connect-to-mcp-menu]
+
+**Connect to MCP** 页面操作会复制服务器的 URL，然后列出它可以安装到的客户端：Claude Code 和 Codex 提供可复制的命令，Cursor 和 VS Code 提供安装链接。`clients` 决定列出哪些。`true`（默认）列出所有内置客户端，`false` 一个也不列，菜单里只保留 **Copy server URL**；传入列表时按顺序显示你指定的客户端，并在命令和链接之间用一条分隔线隔开。
+
+Blume 没有内置的客户端是一个带 `label` 和要复制的 `command` 的对象。命令中的 `{name}` 会变成作为 id 的服务器名称：取 `name`，没有则取站点标题，转为小写，把每一段不在 `a`–`z` 和 `0`–`9` 内的字符换成连字符并去掉两端（什么都不剩时用 `docs`）。`{url}` 会变成服务器 URL。在[多语言](/docs/content/i18n/)站点上，`label` 可以是 locale 代码到文字的映射。`icon` 接受[内置图标](/docs/content/components/#icon)名称、图片路径/URL 或内联 SVG，默认为 `terminal`。
+
+```ts blume.config.ts lineNumbers
+agents: {
+  mcp: {
+    enabled: true,
+    clients: [
+      "claude-code",
+      "codex",
+      {
+        label: "Copy Copilot CLI command",
+        command: "copilot mcp add --transport http {name} {url}",
+      },
+      "cursor",
+      "vscode",
+    ],
+  },
+}
+```
+
+| 键 | 菜单行 |
+| --- | --- |
+| `claude-code` | 复制适用于 Claude Code 的 `claude mcp add` 命令。 |
+| `codex` | 复制适用于 Codex 的 `codex mcp add` 命令。 |
+| `cursor` | 打开 Cursor 的 MCP 安装链接。 |
+| `vscode` | 打开 VS Code 的 MCP 安装链接。 |
 
 ## 需要服务端输出
 

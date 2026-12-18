@@ -100,7 +100,7 @@ export default defineConfig({
 | `description` | — | 默认 meta 描述，用于 SEO 和 OG。 |
 | `logo` | — | 显示在页头的品牌标识和/或文字标。 |
 | `banner` | — | 页头上方的全站公告栏。 |
-| `footer` | — | 内容下方的一行链接和社交资料图标。 |
+| `footer` | — | 内容下方的一条版权声明、一行链接和社交资料图标。 |
 
 ### Logo
 
@@ -203,10 +203,11 @@ banner: {
 
 ### 页脚 [#footer]
 
-每个页面都以页脚结束：一行内容，高度与页头相同，一侧放你的链接，另一侧放社交资料图标。页脚是 Blume 唯一链接你的社交资料和仓库的地方，因此只要 [`github`](#github) 有设置，仓库就会排在图标中的第一位。`footer` 负责补充其余部分：
+每个页面都以页脚结束：一行内容，高度与页头相同，一侧放你的链接，另一侧放社交资料图标，中间居中显示一条版权声明。页脚是 Blume 唯一链接你的社交资料和仓库的地方，因此只要 [`github`](#github) 有设置，仓库就会排在图标中的第一位。`footer` 负责补充其余部分：
 
 ```ts blume.config.ts lineNumbers
 footer: {
+  copyright: "© 2026 Acme, Inc.",
   links: [
     { label: "Pricing", href: "https://acme.dev/pricing" },
     { label: "Changelog", href: "/changelog" },
@@ -219,9 +220,9 @@ footer: {
 },
 ```
 
-`links` 按你书写的顺序显示。站内链接按挂在根路径来写；外部链接在新标签页打开。在[多语言](/docs/content/i18n/)站点上，`label` 可以是从 locale 代码到文字的映射；只要对应 locale 提供该页面，站内链接就会切换到读者所在的 locale。`socials` 把平台映射到它的资料 URL，图标按你书写的顺序出现。可用平台为 `bluesky`、`discord`、`facebook`、`github`、`hacker-news`、`instagram`、`linkedin`、`medium`、`podcast`、`reddit`、`slack`、`telegram`、`threads`、`website`、`x` 和 `youtube`。一个 `github` 社交项会取代仓库链接；要隐藏该链接请用 [`navigation.repo`](/docs/content/navigation/)。
+`copyright` 是纯文本，因此直接写 `©` 本身，而不是 `&copy;`。要让年份保持最新，可以使用模板字符串：`` `© ${new Date().getFullYear()} Acme, Inc.` ``。`links` 按你书写的顺序显示。站内链接按挂在根路径来写；外部链接在新标签页打开。在[多语言](/docs/content/i18n/)站点上，`copyright` 和 `label` 都可以是从 locale 代码到文字的映射；只要对应 locale 提供该页面，站内链接就会切换到读者所在的 locale。`socials` 把平台映射到它的资料 URL，图标按你书写的顺序出现。可用平台为 `bluesky`、`discord`、`facebook`、`github`、`hacker-news`、`instagram`、`linkedin`、`medium`、`podcast`、`reddit`、`slack`、`telegram`、`threads`、`website`、`x` 和 `youtube`。一个 `github` 社交项会取代仓库链接；要隐藏该链接请用 [`navigation.repo`](/docs/content/navigation/)。
 
-没有链接、资料或仓库的站点不会有页脚。基于 `PageLayout` 构建的自定义页面也会显示它，除非它们填充了布局自己的 `footer` 插槽。要完全替换页脚，请覆盖 [`Footer` 布局插槽](/docs/configuration/customization/)。
+没有版权声明、链接、资料或仓库的站点不会有页脚。基于 `PageLayout` 构建的自定义页面也会显示它，除非它们填充了布局自己的 `footer` 插槽。要完全替换页脚，请覆盖 [`Footer` 布局插槽](/docs/configuration/customization/)。
 
 ## 内容 [#content]
 
@@ -237,7 +238,7 @@ content: {
 | --- | --- | --- |
 | `root` | `"docs"` | Blume 扫描内容的文件夹。单个 `filesystem()` 源的简写；不能与 `sources` 并用。 |
 | `include` | `["**/*.{md,mdx}"]` | 匹配内容文件的 glob。简写形式，与 `root` 相同。 |
-| `exclude` | `["**/_*", "**/.*"]` | 要忽略的 glob（下划线和点号文件）。简写形式，与 `root` 相同。 |
+| `exclude` | `["**/_*", "**/.*"]` | 要忽略的 glob。你写的模式会追加到默认规则上，默认会跳过下划线和点号文件；以 `!` 开头的条目会去掉某个模式，因此 `"!**/_*"` 会发布下划线开头的文件。简写形式，与 `root` 相同。 |
 | `sources` | 一个 `filesystem()` | 来自 `blume/sources` 的内容源适配器，取代简写形式。参见[内容源](/docs/content/sources/)。 |
 | `pages` | `"pages"` | 自定义 `.astro` 页面所在的文件夹。 |
 | `defaultType` | `"doc"` | frontmatter 省略 `type` 时页面使用的 `type`。 |
@@ -364,7 +365,7 @@ lastModified: "git",
 | `"git"` | 从 git 历史（提交日期）读取日期。 |
 | `"frontmatter"` | 完全不运行 git —— 只使用 `lastModified` frontmatter 字段。 |
 
-git 来源会读取触碰每个文件的最近一次提交，因此它在任何 git 仓库中都能工作 —— 包括 monorepo —— 但需要构建时具备仓库历史。CI 平台通常检出的是浅克隆，这会悄悄丢掉大部分日期（发生时构建会给出 `BLUME_SHALLOW_GIT_HISTORY` 警告）：在 Vercel 上请设置环境变量 `VERCEL_DEEP_CLONE=true`；使用 `actions/checkout` 时设置 `fetch-depth: 0`。页面自身的 `lastModified` frontmatter 始终优先，这对固定某个日期或尚未提交的文件很方便：
+git 来源会读取触碰每个文件的最近一次提交，因此它在任何 git 仓库中都能工作 —— 包括 monorepo —— 但需要构建时具备仓库历史。它会像 `git log --follow` 一样跟踪重命名：只要提交没有改动内容，把 `page.md` 重命名为 `page.mdx`，或把文件移到同一内容根目录下的另一个文件夹，页面日期都会保持。重命名同时修改了文件时，页面会以该提交为日期；从内容根目录之外移入文件也是如此。CI 平台通常检出的是浅克隆，这会悄悄丢掉大部分日期（发生时构建会给出 `BLUME_SHALLOW_GIT_HISTORY` 警告）：在 Vercel 上请设置环境变量 `VERCEL_DEEP_CLONE=true`；使用 `actions/checkout` 时设置 `fetch-depth: 0`。页面自身的 `lastModified` frontmatter 始终优先，这对固定某个日期或尚未提交的文件很方便：
 
 ```mdx page.mdx
 ---
@@ -486,7 +487,7 @@ export default defineConfig({
 | `markdown` | Markdown 渲染选项 —— 代码块、标题锚点、图片缩放 | [语法](/docs/content/syntax/) |
 | `agents` | `llms.txt`、Markdown 镜像、JSON API、托管的 MCP server、skills，以及面向编码 agent 的探测清单 | [SEO 与 GEO](/docs/discoverability/) |
 | `ai` | 页面内 assistant 和 Open in chat 操作 | [Assistant](/docs/configuration/assistant/) |
-| `rateLimit` | 单个读者调用 assistant、playground 代理和服务端搜索的频率，使用来自 `blume/ratelimit` 的适配器（默认开启） | [速率限制](/docs/configuration/rate-limiting/) |
+| `rateLimit` | 单个读者调用 assistant、托管 MCP、playground 代理和服务端搜索的频率，使用来自 `blume/ratelimit` 的适配器（默认开启） | [速率限制](/docs/configuration/rate-limiting/) |
 | `narration` | “收听本页”播放器，使用浏览器语音或构建时生成的语音 | [Narration](/docs/configuration/narration/) |
 | `reference` | API 参考：`openapi()`、`asyncapi()`、`graphql()` 和 `scalar()` 适配器，来自 `blume/reference` | [OpenAPI](/docs/references/openapi/)、[AsyncAPI](/docs/references/asyncapi/)、[GraphQL](/docs/references/graphql/)、[Scalar](/docs/references/scalar/) |
 | `api` | 手写端点页面的服务端、鉴权和 Try it 面板 | [手写 API 页面](/docs/references/api-pages/) |
@@ -495,6 +496,7 @@ export default defineConfig({
 | `seo` | 元数据、OG 图片、订阅源、结构化数据、站点地图、robots | [SEO 与 GEO](/docs/discoverability/) |
 | `deployment` | 来自 `blume/deploy` 的主机适配器，或用于静态构建的 `{ site, base }` | [部署](/docs/deployment/) |
 | `redirects` | 永久和临时重定向 | [部署](/docs/deployment/) |
+| `poweredBy` | 响应头 `X-Powered-By: Blume`（默认为 `true`） | [部署](/docs/deployment/#powered-by-header) |
 | `integrations` | 追加在 Blume 内置集成之后的 Astro 集成 | [定制](/docs/configuration/customization/) |
 | `basePath` | 每个生成的路由所挂载的路径前缀（例如 `/docs`），侧边栏看不到它 | [部署](/docs/deployment/) |
 | `i18n` | Locale、默认 locale 和翻译后的 UI 字符串 | [国际化](/docs/content/i18n/) |
