@@ -80,6 +80,8 @@
   --accent: var(--color-brand-600);
   --accent-fg: #ffffff;
   --accent-soft: var(--color-brand-50);
+  --ok: #15803d;
+  --ok-soft: rgb(21 128 61 / 0.1);
   --grid-line: rgb(0 0 0 / 0.045);
   color-scheme: light;
 }
@@ -100,6 +102,8 @@
   --accent: var(--color-brand-400);
   --accent-fg: #17171d;
   --accent-soft: rgb(255 122 60 / 0.12);
+  --ok: #4ade80;
+  --ok-soft: rgb(74 222 128 / 0.12);
   --grid-line: rgb(255 255 255 / 0.05);
   color-scheme: dark;
 }

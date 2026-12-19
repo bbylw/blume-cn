@@ -5,26 +5,56 @@ import { navGroups, navItems } from "../lib/nav";
 
 const install = "npx blume init";
 
+const icons: Record<string, string> = {
+  zap: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l9.5-11.5H13L13 2Z"/></svg>`,
+  sparkles: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>`,
+  folder: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M8 12.5h8M8 15.5h5"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.7 7.5 9.5 4.5-1.8 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="M9 10.5h6M12 10.5V17"/></svg>`,
+  components: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>`,
+  database: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>`,
+  image: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>`,
+  braces: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H7a2 2 0 0 0-2 2v3.2c0 1.5-.7 2.6-2 2.8 1.3.2 2 1.3 2 2.8V18a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v3.2c0 1.5.7 2.6 2 2.8-1.3.2-2 1.3-2 2.8V18a2 2 0 0 1-2 2h-1"/></svg>`,
+  download: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>`,
+  sliders: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>`,
+  fileText: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`,
+  network: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>`,
+  compass: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>`,
+  plug: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/></svg>`,
+  flame: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.4 2.6-.9 4-2.2 5.3C8.2 10 6.6 11.6 6.6 14a5.4 5.4 0 0 0 10.8 0c0-1.5-.5-2.7-1.3-3.9"/><path d="M12 21a3 3 0 0 0 3-3c0-1.9-1.7-2.6-3-4.6-1.3 2-3 2.7-3 4.6a3 3 0 0 0 3 3Z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`,
+  arrowRight: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>`,
+  arrowUpRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`,
+  arrowDown: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m0 0 5-5m-5 5-5-5"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
+};
+
 const pillars = [
   {
+    icon: "zap",
     tag: "默认即快速",
     title: "Astro + Vite 的静态 HTML",
     body: "核心主题不携带任何客户端框架 JS，页面开箱即可取得良好的 Core Web Vitals 评分。开发启动与热重载保持 Vite 原生手感，只有需要时才开启服务端特性。",
     href: "/docs/",
   },
   {
+    icon: "sparkles",
     tag: "AI 就绪",
     title: "你的 Markdown 同时喂饱人类与模型",
     body: "自动产出 llms.txt 与 llms-full.txt，任意 .md URL 返回原始 Markdown，附带 JSON API、复制为 Markdown、打开聊天，以及一个托管的 MCP 服务器。",
     href: "/docs/discoverability/",
   },
   {
+    icon: "folder",
     tag: "零配置",
     title: "一个文档文件夹就是完整项目",
     body: "无需克隆起始模板，无需搭建 Astro 与 Tailwind，无需维护模板。导航从文件推导，搜索在开发与生产都能跑，主题只是几个令牌。",
     href: "/docs/quickstart/",
   },
   {
+    icon: "shield",
     tag: "类型安全",
     title: "配置是真正的 TypeScript",
     body: "blume.config.ts 与每一个 meta.ts 都经过 schema 校验，编辑器在构建之前就能发现拼写错误、非法取值与缺失字段。",
@@ -33,17 +63,75 @@ const pillars = [
 ];
 
 const features = [
-  { title: "组件，无需导入", body: "卡片、分栏、步骤、标签页、手风琴、徽章、代码组、文件树、类型表、实时预览、差异对比，在任意 MDX 页面直接用。", href: "/docs/content/components/" },
-  { title: "本地搜索", body: "Orama 在开发与生产环境均运行，不需要任何托管服务；Pagefind、FlexSearch、Algolia、Typesense 只差一个适配器。", href: "/docs/configuration/search/" },
-  { title: "内容来源", body: "本地文件与远程 MDX、GitHub Releases、Notion、Sanity、Contentful、Payload、Strapi 或任意自定义后端混进同一个站点。", href: "/docs/content/sources/custom/" },
-  { title: "国际化", body: "把翻译好的文件就位，即可获得感知语言区域的路由、按语言划分的导航、翻译后的界面与 SEO。", href: "/docs/content/i18n/" },
-  { title: "SEO 与社交卡片", body: "元信息、构建期渲染的 Open Graph 图片、站点地图、robots.txt、RSS 订阅源与 JSON-LD，全部内置。", href: "/docs/discoverability/" },
-  { title: "API 参考", body: "用 openapi()、asyncapi()、graphql() 把规范渲染成原生参考页面，每个操作一页，含 schema、鉴权与请求演练场。", href: "/docs/references/openapi/" },
-  { title: "导出", body: "让读者把任意页面下载为 PDF 或 EPUB，完全在客户端完成，因此静态构建依然保持静态。", href: "/docs/configuration/export/" },
-  { title: "完全自定义", body: "组件覆盖、React 孤岛、自定义页面、Tailwind v4 主题令牌，以及源组件注册表（blume add）。", href: "/docs/configuration/customization/" },
+  {
+    id: "components",
+    icon: "components",
+    size: "md",
+    title: "组件，无需导入",
+    body: "卡片、分栏、步骤、标签页、手风琴、徽章、代码组、文件树、类型表、实时预览、差异对比，在任意 MDX 页面直接用。",
+    href: "/docs/content/components/",
+  },
+  {
+    id: "search",
+    icon: "search",
+    size: "sm",
+    title: "本地搜索",
+    body: "Orama 在开发与生产环境均运行，不需要任何托管服务；Pagefind、FlexSearch、Algolia、Typesense 只差一个适配器。",
+    href: "/docs/configuration/search/",
+  },
+  {
+    id: "sources",
+    icon: "database",
+    size: "sm",
+    title: "内容来源",
+    body: "本地文件与远程 MDX、GitHub Releases、Notion、Sanity、Contentful、Payload、Strapi 或任意自定义后端混进同一个站点。",
+    href: "/docs/content/sources/custom/",
+  },
+  {
+    id: "i18n",
+    icon: "globe",
+    size: "sm",
+    title: "国际化",
+    body: "把翻译好的文件就位，即可获得感知语言区域的路由、按语言划分的导航、翻译后的界面与 SEO。",
+    href: "/docs/content/i18n/",
+  },
+  {
+    id: "seo",
+    icon: "image",
+    size: "sm",
+    title: "SEO 与社交卡片",
+    body: "元信息、构建期渲染的 Open Graph 图片、站点地图、robots.txt、RSS 订阅源与 JSON-LD，全部内置。",
+    href: "/docs/discoverability/",
+  },
+  {
+    id: "api",
+    icon: "braces",
+    size: "sm",
+    title: "API 参考",
+    body: "用 openapi()、asyncapi()、graphql() 把规范渲染成原生参考页面，每个操作一页，含 schema、鉴权与请求演练场。",
+    href: "/docs/references/openapi/",
+  },
+  {
+    id: "export",
+    icon: "download",
+    size: "sm",
+    title: "导出",
+    body: "让读者把任意页面下载为 PDF 或 EPUB，完全在客户端完成，因此静态构建依然保持静态。",
+    href: "/docs/configuration/export/",
+  },
+  {
+    id: "custom",
+    icon: "sliders",
+    size: "full",
+    title: "完全自定义",
+    body: "组件覆盖、React 孤岛、自定义页面、Tailwind v4 主题令牌，以及源组件注册表（blume add）。",
+    href: "/docs/configuration/customization/",
+  },
 ];
 
-const commands = [
+const componentChips = ["卡片", "分栏", "步骤", "标签页", "提示框", "手风琴", "代码组", "文件树", "类型表", "差异对比", "实时预览"];
+
+const commands: [string, string][] = [
   ["blume init [dir]", "搭建项目（默认交互式）"],
   ["blume dev", "启动带热重载的开发服务器"],
   ["blume build", "构建静态（或服务端）站点"],
@@ -69,10 +157,77 @@ const adapters = [
   ["cloudflare()", "Cloudflare Workers 与 Pages"],
 ];
 
-const previewCode = `{
-  "event": "page.published",
-  "page": "/docs/webhooks/"
-}`;
+const agents = [
+  {
+    icon: "fileText",
+    title: "llms.txt 与 llms-full.txt",
+    body: "构建期生成的索引与全量语料，任何智能体都能直接抓取。",
+    href: "/docs/discoverability/llms-txt/",
+  },
+  {
+    icon: "braces",
+    title: "每页的 .md 镜像",
+    body: "任意路由追加 .md，或通过 Accept 协商，取回原始 Markdown。",
+    href: "/docs/discoverability/markdown/",
+  },
+  {
+    icon: "network",
+    title: "托管的 MCP 服务器",
+    body: "让 Claude Code 与 Cursor 直接搜索并读取你的文档。",
+    href: "/docs/discoverability/mcp/",
+  },
+  {
+    icon: "compass",
+    title: "智能体发现",
+    body: "机器可读清单、Link 头、RFC 9727 API 目录与 WebMCP。",
+    href: "/docs/discoverability/agent-discovery/",
+  },
+];
+
+const keySources = [
+  { mark: "O", name: "Obsidian", body: "直接发布仓库，wikilink 与图片在构建期解析。", href: "/docs/content/sources/obsidian/" },
+  { mark: "N", name: "Notion", body: "导入数据库：行变页面，属性变 frontmatter。", href: "/docs/content/sources/notion/" },
+  { mark: "S", name: "Sanity", body: "用 GROQ 拉取数据集，Portable Text 自动转 Markdown。", href: "/docs/content/sources/sanity/" },
+  { mark: "+", name: "自定义来源", body: "实现 ContentSource 接口，接入任意后端。", href: "/docs/content/sources/custom/" },
+  { mark: "G", name: "GitHub Releases", body: "把仓库的 Release 变成更新日志条目。", href: "/docs/content/sources/github-releases/" },
+  { mark: "M", name: "远程 MDX", body: "通过 HTTP 从仓库或 raw URL 抓取 Markdown。", href: "/docs/content/sources/remote-mdx/" },
+];
+
+const moreSources = [
+  ["Contentful", "/docs/content/sources/contentful/"],
+  ["Payload", "/docs/content/sources/payload/"],
+  ["Strapi", "/docs/content/sources/strapi/"],
+];
+
+const frameworks = ["Mintlify", "Fumadocs", "Docusaurus", "Starlight", "Nextra", "GitBook", "MkDocs", "ReadMe", "VitePress"];
+
+const stack = ["Astro 7", "Vite", "Tailwind CSS 4", "MDX", "React 孤岛", "Orama 搜索", "TypeScript 6"];
+
+const configHtml = `<span class="tk-k">import</span> { <span class="tk-f">defineConfig</span> } <span class="tk-k">from</span> <span class="tk-s">"blume"</span>;
+<span class="tk-k">import</span> { <span class="tk-f">vercel</span> } <span class="tk-k">from</span> <span class="tk-s">"blume/deploy"</span>;
+
+<span class="tk-k">export default</span> <span class="tk-f">defineConfig</span>({
+  <span class="tk-p">deployment</span>: <span class="tk-f">vercel</span>(),
+});`;
+
+const mdHtml = `<span class="mdc">---</span>
+<span class="mdk">title</span>: Webhooks
+<span class="mdk">description</span>: 事件发生时向端点发送 POST 请求。
+<span class="mdc">---</span>
+<span class="mdh"># Webhooks</span>
+
+当某个事件发生时，Blume 会向你配置的端点发送一个 POST 请求，附带事件类型与资源快照。
+
+<span class="mdp">\`\`\`json</span>
+{
+  <span class="mds">"event"</span>: <span class="mdv">"page.published"</span>,
+  <span class="mds">"page"</span>: <span class="mdv">"/docs/webhooks/"</span>
+}
+<span class="mdp">\`\`\`</span>
+
+<span class="mdd">:::note 提示</span>
+端点必须在 5 秒内返回 2xx，否则 Blume 会按指数退避重试。
+<span class="mdp">:::</span>`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -103,371 +258,636 @@ const jsonLd = {
   jsonLd={jsonLd}
   class="overflow-x-clip"
 >
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" class="lp">
     <!-- ============ Hero ============ -->
     <section class="hero">
-      <div class="hero__grid" aria-hidden="true"></div>
-      <div class="hero__glow" aria-hidden="true"></div>
-      <div class="hero__inner">
-        <p class="hero__pill">
-          <span class="hero__pill-dot"></span>
-          Markdown 优先 · 构建于 Astro 与 Vite
-        </p>
+      <div class="hero__bg" aria-hidden="true">
+        <div class="hero__grid"></div>
+        <div class="hero__glow"></div>
+      </div>
 
-        <h1 class="hero__title">
-          面向人类与<br class="sm:hidden" />
-          <span class="hero__title-accent">智能体</span>的开源文档框架
-        </h1>
+      <div class="wrap hero__inner">
+        <div class="hero__copy">
+          <p class="pill">
+            <span class="pill__dot" aria-hidden="true"></span>
+            开源 · MIT 许可 · Markdown 优先
+          </p>
 
-        <p class="hero__lede">
-          快速、AI 就绪、零配置。把 Markdown 丢进文件夹，几分钟内发布生产级文档站点 —— 导航、搜索、主题、Open Graph
-          图片与组件库全部内置。无需编写或维护任何应用样板。永久免费且开源。
-        </p>
+          <h1 class="hero__title">
+            <span class="nowrap">面向人类与<span class="hero__accent">智能体</span>的</span><br />
+            开源文档框架
+          </h1>
 
-        <div class="hero__actions">
-          <a href="/docs/quickstart/" class="btn btn--primary">
-            快速开始
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h9m0 0-3.5-3.5M12 8l-3.5 3.5" />
-            </svg>
-          </a>
-          <a href="#migrate" class="btn btn--ghost">迁移你的文档</a>
-          <a href="https://useblume.dev" target="_blank" rel="noreferrer noopener" class="btn btn--ghost">
-            英文官网
-            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 3.5h6.5V10M12.5 3.5 4.5 11.5" />
-            </svg>
-          </a>
-        </div>
+          <p class="hero__lede">
+            快速、AI 就绪、零配置。把 Markdown 丢进文件夹，几分钟内发布生产级文档站点 —— 导航、搜索、主题、Open Graph
+            图片与组件库全部内置，无需编写或维护任何应用样板。
+          </p>
 
-        <div class="terminal" data-terminal>
-          <div class="terminal__bar">
-            <span class="terminal__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="terminal__label">终端</span>
-            <button type="button" class="terminal__copy" data-copy={install} aria-label="复制命令">
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
-                <path d="M10.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H4a1.5 1.5 0 0 0-1.5 1.5V9A1.5 1.5 0 0 0 4 10.5h1"></path>
-              </svg>
+          <div class="hero__actions">
+            <a href="/docs/quickstart/" class="btn btn--primary">
+              快速开始
+              <Fragment set:html={icons.arrowRight} />
+            </a>
+            <a href="#migrate" class="btn btn--ghost">迁移你的文档</a>
+            <a href="https://useblume.dev" target="_blank" rel="noreferrer noopener" class="btn btn--text">
+              英文官网
+              <Fragment set:html={icons.arrowUpRight} />
+            </a>
+          </div>
+
+          <div class="cmdbar">
+            <span class="cmdbar__prompt" aria-hidden="true">$</span>
+            <code class="cmdbar__code">{install}</code>
+            <span class="cmdbar__hint">Node 22.12+</span>
+            <button type="button" class="cmdbar__copy" data-copy={install} aria-label="复制安装命令">
+              <span class="ico-copy"><Fragment set:html={icons.copy} /></span>
+              <span class="ico-check"><Fragment set:html={icons.check} /></span>
+              <span data-copy-label>复制</span>
             </button>
           </div>
-          <pre class="terminal__body"><code><span class="terminal__prompt">$</span> npx blume init
-<span class="terminal__dim">  正在生成 docs/index.mdx 与 blume.config.ts …</span>
-<span class="terminal__ok">✓</span> 就绪，运行 <span class="terminal__cmd">npm run dev</span></code></pre>
+
+          <ul class="stats">
+            <li>
+              <strong>0</strong>
+              <span>需要配置的样板文件</span>
+            </li>
+            <li>
+              <strong>0</strong>
+              <span>外部托管服务依赖</span>
+            </li>
+            <li>
+              <strong>{navItems.length}</strong>
+              <span>中文文档页面</span>
+            </li>
+            <li>
+              <strong>MIT</strong>
+              <span>永久免费且开源</span>
+            </li>
+          </ul>
         </div>
 
-        <ul class="hero__stats">
-          <li><strong>0</strong><span>需要配置的样板文件</span></li>
-          <li><strong>0</strong><span>外部托管服务依赖</span></li>
-          <li><strong>{navItems.length}</strong><span>中文文档页面</span></li>
-          <li><strong>MIT</strong><span>永久免费且开源</span></li>
-        </ul>
-
-        <div class="preview" aria-hidden="true">
-          <div class="preview__chrome">
-            <span class="preview__dots"><i></i><i></i><i></i></span>
-            <span class="preview__url">docs.acme.dev/docs/webhooks</span>
-            <span class="preview__kbd">⌘K</span>
-          </div>
-          <div class="preview__body">
-            <aside class="preview__sidebar">
-              <p class="preview__group">开始</p>
-              <ul>
-                <li>介绍</li>
-                <li>快速开始</li>
-                <li class="is-active">Webhooks</li>
-              </ul>
-              <p class="preview__group">内容</p>
-              <ul>
-                <li>组件</li>
-                <li>搜索</li>
-                <li>国际化</li>
-              </ul>
-            </aside>
-            <article class="preview__main">
-              <h3>Webhooks</h3>
-              <p>当某个事件发生时，Blume 会向你配置的端点发送一个 POST 请求，附带事件类型与资源快照。</p>
-              <pre><code><span class="preview__method">POST</span> /webhooks
-{previewCode}</code></pre>
-              <div class="preview__callout">
-                <strong>提示</strong> · 端点必须在 5 秒内返回 2xx，否则 Blume 会按指数退避重试。
+        <div class="hero__visual">
+          <div class="duo" data-duo data-view="human" role="group" aria-label="文档站点预览">
+            <div class="duo__chrome">
+              <span class="duo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="duo__url">
+                <Fragment set:html={icons.lock} />
+                docs.acme.dev/docs/webhooks
+              </span>
+              <div class="duo__tabs" role="group" aria-label="切换预览视图">
+                <button type="button" class="duo__tab is-active" data-duo-btn="human" aria-pressed="true">人类视图</button>
+                <button type="button" class="duo__tab" data-duo-btn="agent" aria-pressed="false">.md 镜像</button>
               </div>
-            </article>
+            </div>
+
+            <div class="duo__body">
+              <!-- 人类视图 -->
+              <div class="duo__pane duo__pane--human" aria-hidden="true">
+                <aside class="duo__side">
+                  <p class="duo__group">开始</p>
+                  <ul>
+                    <li>介绍</li>
+                    <li>快速开始</li>
+                    <li class="is-active">Webhooks</li>
+                  </ul>
+                  <p class="duo__group">内容</p>
+                  <ul>
+                    <li>组件</li>
+                    <li>搜索</li>
+                    <li>国际化</li>
+                  </ul>
+                </aside>
+                <article class="duo__main">
+                  <p class="duo__crumb">内容 / Webhooks</p>
+                  <h3>Webhooks</h3>
+                  <p>当某个事件发生时，Blume 会向你配置的端点发送一个 POST 请求，附带事件类型与资源快照。</p>
+                  <pre><code><span class="t-key">POST</span> /webhooks
+<span class="t-dim">&#123;</span>
+  <span class="t-str">"event"</span><span class="t-dim">:</span> <span class="t-str">"page.published"</span><span class="t-dim">,</span>
+  <span class="t-str">"page"</span><span class="t-dim">:</span> <span class="t-str">"/docs/webhooks/"</span>
+<span class="t-dim">&#125;</span></code></pre>
+                  <div class="duo__callout">
+                    <strong>提示</strong> · 端点必须在 5 秒内返回 2xx，否则 Blume 会按指数退避重试。
+                  </div>
+                  <h4 class="duo__h4">投递与重试</h4>
+                  <p>失败后按指数退避重试，最多 5 次；连续失败的端点会在控制台中被标记出来。</p>
+                </article>
+              </div>
+
+              <!-- Markdown 镜像 -->
+              <div class="duo__pane duo__pane--agent" aria-hidden="true">
+                <div class="duo__filebar">
+                  <span>docs/webhooks.md</span>
+                  <span class="duo__mime">text/markdown</span>
+                </div>
+                <pre class="duo__md"><code set:html={mdHtml} /></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="float float--a" aria-hidden="true">
+            <span class="float__ico"><Fragment set:html={icons.sparkles} /></span>
+            <span class="float__text">
+              <strong>llms.txt 已生成</strong>
+              <span>索引 + 全量语料，开箱可抓取</span>
+            </span>
+          </div>
+          <div class="float float--b" aria-hidden="true">
+            <span class="float__ico"><Fragment set:html={icons.network} /></span>
+            <span class="float__text">
+              <strong>MCP 服务器</strong>
+              <span>Claude Code · Cursor 可直接检索</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="stackbar">
+          <span class="stackbar__label">构建底座</span>
+          <ul>
+            {stack.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 01 支柱 ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow">01 — 为什么选择 Blume</p>
+            <h2 class="section__title">框架本身就是模板</h2>
+          </div>
+          <p class="section__lede">
+            一些文档工具在你写下第一个字之前就先塞给你一整份代码库。另一些围绕你的内容搭建模板，却把你锁死在它们的托管服务里。Blume
+            两者都取：你唯一需要碰的就是内容本身。
+          </p>
+        </div>
+
+        <div class="pillars">
+          {
+            pillars.map((p, i) => (
+              <a class="pillar" href={p.href}>
+                <div class="pillar__top">
+                  <span class="icon-box"><Fragment set:html={icons[p.icon]} /></span>
+                  <span class="pillar__num">{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <span class="pillar__tag">{p.tag}</span>
+                <h3 class="pillar__title">{p.title}</h3>
+                <p class="pillar__body">{p.body}</p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 工作原理 ============ -->
+    <section class="section band">
+      <div class="wrap">
+        <div class="how">
+          <div class="how__copy">
+            <p class="eyebrow">02 — 工作原理</p>
+            <h2 class="section__title">一个文件夹，就是一个完整项目</h2>
+            <p class="section__lede">
+              Blume 命令行加载 <code class="inline-code">blume.config.ts</code>，把内容扫描成一张图，并在 <code class="inline-code">.blume/</code>
+              下生成一个隐藏的 Astro 项目，由它在开发与构建时驱动。
+            </p>
+            <p class="section__lede">
+              这个运行时是实现细节 —— 你写 Markdown，剩下的交给 Blume —— 直到你执行 <code class="inline-code">blume eject</code> 并亲手接管它。
+            </p>
+            <a class="textlink" href="/docs/configuration/customization/">
+              了解自定义与 eject
+              <Fragment set:html={icons.arrowRight} />
+            </a>
+          </div>
+
+          <div class="flow" aria-label="从内容文件夹到静态站点的生成流程">
+            <div class="flow__card">
+              <p class="flow__label"><i></i>你的项目</p>
+              <ul class="tree">
+                <li><b>docs/</b></li>
+                <li class="in-1"><b>index.mdx</b></li>
+                <li class="in-1"><b>quickstart.md</b></li>
+                <li class="in-1"><b>content/</b></li>
+                <li class="in-2"><b>components.mdx</b></li>
+                <li><b>blume.config.ts</b></li>
+                <li><b>package.json</b></li>
+              </ul>
+            </div>
+
+            <div class="flow__mid" aria-hidden="true">
+              <span class="flow__node"><Fragment set:html={icons.flame} /></span>
+              <span class="flow__cmd">blume</span>
+              <span class="flow__arrow"><Fragment set:html={icons.arrowDown} /></span>
+            </div>
+
+            <div class="flow__card flow__card--out">
+              <p class="flow__label"><i></i>生成产物</p>
+              <ul class="outs">
+                <li>导航</li>
+                <li>本地搜索索引</li>
+                <li>主题与 OG 图片</li>
+                <li>llms.txt / MCP</li>
+                <li>站点地图与 RSS</li>
+                <li class="is-strong">dist/ 静态站点</li>
+              </ul>
+            </div>
+
+            <p class="flow__foot">
+              <code>.blume/</code>
+              隐藏的 Astro 运行时，开发与构建时自动驱动；随时可以用 <code>blume eject</code> 接管。
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 四根支柱 ============ -->
+    <!-- ============ 03 特性 ============ -->
     <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">为什么选择 Blume</p>
-        <h2 class="section__title">框架本身就是模板</h2>
-        <p class="section__lede">
-          一些文档工具在你写下第一个字之前就先塞给你一整份代码库。另一些围绕你的内容搭建模板，却把你锁死在它们的托管服务里。Blume
-          两者都取：你唯一需要碰的就是内容本身。
-        </p>
-      </div>
+      <div class="wrap">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow">03 — 开箱即用</p>
+            <h2 class="section__title">默认就绪，按需伸手</h2>
+          </div>
+          <p class="section__lede">
+            一个文档文件夹就是一个完整的项目。每一项都有合理的默认值，配置是你伸手去取的东西，而不是你的起点。
+          </p>
+        </div>
 
-      <div class="pillars">
-        {
-          pillars.map((p) => (
-            <a class="pillar" href={p.href}>
-              <span class="pillar__tag">{p.tag}</span>
-              <h3 class="pillar__title">{p.title}</h3>
-              <p class="pillar__body">{p.body}</p>
-            </a>
-          ))
-        }
+        <div class="bento">
+          {
+            features.map((f) => (
+              <a class={`fcard fcard--${f.size}`} href={f.href}>
+                <div class="fcard__main">
+                  <div class="fcard__top">
+                    <span class="icon-box"><Fragment set:html={icons[f.icon]} /></span>
+                    <span class="fcard__arrow"><Fragment set:html={icons.arrowUpRight} /></span>
+                  </div>
+                  <h3 class="fcard__title">{f.title}</h3>
+                  <p class="fcard__body">{f.body}</p>
+                </div>
+
+                {f.id === "components" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="chips">
+                      {componentChips.map((c) => <span>{c}</span>)}
+                    </div>
+                    <p class="viznote">无需 import，任意 MDX 页面直接书写。</p>
+                  </div>
+                )}
+
+                {f.id === "search" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="mockbar">
+                      <Fragment set:html={icons.search} />
+                      <span>搜索文档…</span>
+                      <kbd>⌘K</kbd>
+                    </div>
+                    <div class="mockrows">
+                      <span><i></i>Webhooks · 内容</span>
+                      <span><i></i>快速开始 · 开始</span>
+                    </div>
+                  </div>
+                )}
+
+                {f.id === "sources" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="srctiles">
+                      <span class="srctile"><b>O</b>Obsidian</span>
+                      <span class="srctile"><b>N</b>Notion</span>
+                      <span class="srctile"><b>S</b>Sanity</span>
+                      <span class="srctile"><b>G</b>GitHub</span>
+                    </div>
+                    <p class="viznote">远程 MDX · Strapi · Payload · Contentful …</p>
+                  </div>
+                )}
+
+                {f.id === "i18n" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="langs">
+                      <span class="is-on" data-code="zh-CN">中文</span>
+                      <span data-code="en">English</span>
+                      <span data-code="ja">日本語</span>
+                      <span data-code="ar">العربية</span>
+                    </div>
+                  </div>
+                )}
+
+                {f.id === "seo" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="ogmock">
+                      <span class="ogmock__brand"><i></i>Blume</span>
+                      <span class="ogmock__lines"><i></i><i></i></span>
+                      <span class="ogmock__url">docs.acme.dev</span>
+                    </div>
+                  </div>
+                )}
+
+                {f.id === "api" && (
+                  <div class="fcard__visual endpoints" aria-hidden="true">
+                    <span class="endpoint"><b class="method method--get">GET</b>/pets</span>
+                    <span class="endpoint"><b class="method">POST</b>/pets</span>
+                    <span class="endpoint"><b class="method method--get">GET</b>/pets/{"{id}"}</span>
+                  </div>
+                )}
+
+                {f.id === "export" && (
+                  <div class="fcard__visual" aria-hidden="true">
+                    <div class="exportmock">
+                      <span>
+                        <Fragment set:html={icons.fileText} />
+                        <b>PDF<small>分享与打印</small></b>
+                      </span>
+                      <span>
+                        <Fragment set:html={icons.download} />
+                        <b>EPUB<small>电子阅读器</small></b>
+                      </span>
+                    </div>
+                    <p class="viznote">纯客户端渲染 · 站点保持静态</p>
+                  </div>
+                )}
+
+                {f.id === "custom" && (
+                  <div class="fcard__visual customviz" aria-hidden="true">
+                    <span class="swatches">
+                      <i style="background: var(--color-brand-300)"></i>
+                      <i style="background: var(--color-brand-400)"></i>
+                      <i style="background: var(--color-brand-500)"></i>
+                      <i style="background: var(--color-brand-600)"></i>
+                      <i style="background: var(--fg)"></i>
+                      <i style="background: var(--bg); border: 1px solid var(--border)"></i>
+                    </span>
+                    <code>theme.css</code>
+                    <code>components/</code>
+                    <code>blume add</code>
+                    <code>blume eject</code>
+                  </div>
+                )}
+              </a>
+            ))
+          }
+        </div>
       </div>
     </section>
 
-    <!-- ============ 工作原理 ============ -->
-    <section class="section">
-      <div class="how">
-        <div class="how__col">
-          <p class="section__eyebrow">工作原理</p>
-          <h2 class="section__title">一个文件夹，就是一个完整项目</h2>
+    <!-- ============ 04 命令行 ============ -->
+    <section class="section band">
+      <div class="wrap">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow">04 — 命令行</p>
+            <h2 class="section__title">全部命令，一处查完</h2>
+          </div>
           <p class="section__lede">
-            Blume 命令行加载 <code>blume.config.ts</code>，把内容扫描成一张图，并在 <code>.blume/</code> 下生成一个隐藏的 Astro
-            项目，由它在开发与构建时驱动。
+            通过包管理器运行 <code class="inline-code">npx blume &lt;命令&gt;</code>，或写进 <code class="inline-code">package.json</code> 脚本。
           </p>
-          <p class="section__lede">
-            这个运行时是实现细节 —— 你写 Markdown，剩下的交给 Blume —— 直到你执行 <code>blume eject</code> 并亲手接管它。
-          </p>
-          <a class="text-link" href="/docs/configuration/customization/">
-            了解自定义与 eject
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 8h9m0 0-3.5-3.5M12 8l-3.5 3.5" />
-            </svg>
-          </a>
         </div>
 
-        <div class="how__col">
-          <div class="filecard">
-            <div class="filecard__head">
-              <span class="filecard__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="filecard__label">你的项目</span>
+        <div class="cli">
+          <div class="cli__bar" aria-hidden="true">
+            <span class="cli__dots"><i></i><i></i><i></i></span>
+            <span class="cli__label">blume — 命令索引</span>
+            <span class="cli__run">$ npx blume <span>&lt;命令&gt;</span></span>
+          </div>
+          <ol class="cli__grid">
+            {
+              commands.map(([cmd, desc], i) => (
+                <li class="cli__item">
+                  <span class="cli__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <code>{cmd}</code>
+                  <span class="cli__desc">{desc}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 部署与兼容 ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="deploy">
+          <div class="deploy__copy">
+            <p class="eyebrow">05 — 部署与兼容</p>
+            <h2 class="section__title">blume build 产出静态 HTML</h2>
+            <p class="section__lede">
+              输出到 <code class="inline-code">dist/</code>，可部署到任意静态托管：Vercel、Netlify、Cloudflare Pages、GitHub Pages、S3 + CloudFront
+              或任意 CDN。需要请求期特性（助手、MCP 服务器）时，在配置里指定托管适配器即可切换为服务端输出。
+            </p>
+
+            <div class="codecard">
+              <div class="codecard__bar">
+                <span class="cli__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>blume.config.ts</span>
+              </div>
+              <pre class="codecard__code"><code set:html={configHtml} /></pre>
             </div>
-            <ul class="filecard__body">
-              <li><b>docs/</b></li>
-              <li class="is-nested"><b>index.mdx</b></li>
-              <li class="is-nested"><b>quickstart.md</b></li>
-              <li class="is-nested"><b>content/</b></li>
-              <li class="is-nested is-nested2"><b>components.mdx</b></li>
-              <li><b>blume.config.ts</b></li>
-              <li><b>package.json</b></li>
-            </ul>
-            <div class="filecard__arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 2.5v11m0 0 4-4m-4 4-4-4" />
-              </svg>
+          </div>
+
+          <div class="deploy__side">
+            <div class="panel">
+              <p class="panel__label">托管适配器 <span>deploy</span></p>
+              <ul class="panel__list">
+                {
+                  adapters.map(([fn, target]) => (
+                    <li>
+                      <code>{fn}</code>
+                      <span>{target}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+              <p class="panel__note">
+                适配器永远不会被自动探测，必须在 <code>blume.config.ts</code> 中显式指定。
+              </p>
             </div>
-            <ul class="filecard__body filecard__body--out">
-              <li class="is-out">导航</li>
-              <li class="is-out">本地搜索索引</li>
-              <li class="is-out">主题与 OG 图片</li>
-              <li class="is-out">llms.txt / MCP</li>
-              <li class="is-out">站点地图与 RSS</li>
-              <li class="is-out is-strong">dist/ 静态站点</li>
-            </ul>
+
+            <div class="panel">
+              <p class="panel__label">兼容性 <span>runtime</span></p>
+              <ul class="panel__list panel__list--compat">
+                <li><code>Node</code><span>22.12+</span></li>
+                <li><code>包管理器</code><span>Bun、pnpm、npm、yarn</span></li>
+                <li><code>适配器</code><span>Vercel、Netlify、Node、Cloudflare</span></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 特性 ============ -->
+    <!-- ============ 06 文档地图 ============ -->
     <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">开箱即用</p>
-        <h2 class="section__title">特性</h2>
-        <p class="section__lede">一个文档文件夹就是一个完整的项目。每一项都有合理的默认值，配置是你伸手去取的东西，而不是你的起点。</p>
-      </div>
-      <div class="features">
-        {
-          features.map((f) => (
-            <a class="feature" href={f.href}>
-              <h3 class="feature__title">{f.title}</h3>
-              <p class="feature__body">{f.body}</p>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- ============ 命令行 ============ -->
-    <section class="section">
-      <div class="cli">
-        <div class="cli__head">
-          <p class="section__eyebrow">命令行</p>
-          <h2 class="section__title">全部命令，一处查完</h2>
-          <p class="section__lede">通过包管理器运行 <code>npx blume &lt;命令&gt;</code>，或写进 <code>package.json</code> 脚本。</p>
-        </div>
-        <div class="cli__table-wrap">
-          <table class="cli__table">
-            <thead>
-              <tr><th>命令</th><th>说明</th></tr>
-            </thead>
-            <tbody>
-              {commands.map(([cmd, desc]) => (
-                <tr>
-                  <td><code>{cmd}</code></td>
-                  <td>{desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 部署与兼容 ============ -->
-    <section class="section">
-      <div class="deploy">
-        <div class="deploy__col">
-          <p class="section__eyebrow">部署</p>
-          <h2 class="section__title section__title--sm">blume build 产出静态 HTML</h2>
+      <div class="wrap">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow">06 — 文档索引</p>
+            <h2 class="section__title">全部 {navItems.length} 篇，从这里开始读</h2>
+          </div>
           <p class="section__lede">
-            输出到 <code>dist/</code>，可部署到任意静态托管：Vercel、Netlify、Cloudflare Pages、GitHub Pages、S3 + CloudFront
-            或任意 CDN。需要请求期特性（助手、MCP 服务器）时，在配置里指定托管适配器即可切换为服务端输出。
+            按主题分为 {navGroups.length} 组，覆盖从快速开始到迁移、命令行与 API 参考的全部文档。侧边栏、搜索与上一篇 / 下一篇共用同一份导航数据。
           </p>
-          <pre class="deploy__code"><code>{`import { defineConfig } from "blume";
-import { vercel } from "blume/deploy";
-
-export default defineConfig({
-  deployment: vercel(),
-});`}</code></pre>
         </div>
 
-        <div class="deploy__col">
-          <div class="panel">
-            <p class="panel__title">托管适配器</p>
-            <ul class="panel__list">
+        <p class="map-hint" aria-hidden="true">← 左右滑动查看 {navGroups.length} 个分组 →</p>
+        <div class="map">
+          {
+            navGroups.map((group, gi) => (
+              <div class="map__group">
+                <div class="map__top">
+                  <span class="map__num">{String(gi + 1).padStart(2, "0")}</span>
+                  <span class="map__count">{group.items.length} 篇</span>
+                </div>
+                <h3 class="map__title">{group.title}</h3>
+                <p class="map__desc">{group.description}</p>
+                <ul class="map__list">
+                  {group.items.map((item) => (
+                    <li>
+                      <a href={item.href}>{item.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 智能体与内容来源 ============ -->
+    <section class="section band">
+      <div class="wrap">
+        <div class="caps">
+          <div class="cap">
+            <p class="eyebrow">07 — 面向智能体</p>
+            <h2 class="cap__title">一页，两个读者</h2>
+            <p class="cap__lede">
+              每一页都有供人类阅读的 HTML，也有供智能体读取的 Markdown 孪生版本。llms.txt、MCP 服务器与智能体技能让 Claude
+              Code、Cursor 与各类编程智能体直接检索你的文档。
+            </p>
+
+            <div class="snippet" aria-hidden="true">
+              <span class="snippet__prompt">$</span>
+              <span class="snippet__cmd">curl docs.acme.dev/docs/webhooks.md</span>
+              <span class="snippet__status">
+                <span class="snippet__status-full">200 · text/markdown</span>
+                <span class="snippet__status-short">200</span>
+              </span>
+            </div>
+
+            <div class="arows">
               {
-                adapters.map(([fn, target]) => (
-                  <li>
-                    <code>{fn}</code>
-                    <span>{target}</span>
-                  </li>
+                agents.map((a) => (
+                  <a class="arow" href={a.href}>
+                    <span class="icon-box icon-box--sm"><Fragment set:html={icons[a.icon]} /></span>
+                    <span class="arow__text">
+                      <strong>{a.title}</strong>
+                      <span>{a.body}</span>
+                    </span>
+                    <span class="arow__arrow"><Fragment set:html={icons.arrowRight} /></span>
+                  </a>
                 ))
               }
-            </ul>
-            <p class="panel__note">适配器永远不会被自动探测，必须在 <code>blume.config.ts</code> 中显式指定。</p>
+            </div>
           </div>
 
-          <div class="panel">
-            <p class="panel__title">兼容性</p>
-            <ul class="panel__list">
-              <li><code>Node</code><span>22.12+</span></li>
-              <li><code>包管理器</code><span>Bun、pnpm、npm、yarn</span></li>
-              <li><code>适配器</code><span>Vercel、Netlify、Node、Cloudflare</span></li>
-            </ul>
+          <div class="cap">
+            <p class="eyebrow">08 — 内容来源</p>
+            <h2 class="cap__title">把任何后端混进同一个站点</h2>
+            <p class="cap__lede">
+              本地文件、远程 MDX、GitHub Releases、Notion、Sanity、Contentful、Payload、Strapi 或任意自定义后端 ——
+              全部在构建期读取，输出静态站点。
+            </p>
+
+            <div class="srcgrid">
+              {
+                keySources.map((s) => (
+                  <a class="src" href={s.href}>
+                    <span class="src__mark" aria-hidden="true">{s.mark}</span>
+                    <span class="src__text">
+                      <strong>{s.name}</strong>
+                      <span>{s.body}</span>
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+
+            <p class="srcmore">
+              <span>还有</span>
+              {moreSources.map(([label, href]) => <a href={href}>{label}</a>)}
+              <a class="srcmore__all" href="/docs/content/sources/">来源总览 →</a>
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 文档地图 ============ -->
-    <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">文档</p>
-        <h2 class="section__title">从这里开始读</h2>
-      </div>
-      <div class="map">
-        {
-          navGroups.map((group) => (
-            <section class="map__group">
-              <h3 class="map__group-title">{group.title}</h3>
-              <p class="map__group-desc">{group.description}</p>
-              <ul class="map__list">
-                {group.items.map((item) => (
-                  <li>
-                    <a href={item.href}>{item.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- ============ 面向智能体 ============ -->
-    <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">面向智能体</p>
-        <h2 class="section__title">一页，两个读者</h2>
-        <p class="section__lede">每一页都有供人类阅读的 HTML，也有供智能体读取的 Markdown 孪生版本。llms.txt、MCP 服务器与智能体技能让 Claude Code、Cursor 与各类编程智能体直接检索你的文档。</p>
-      </div>
-      <div class="features">
-        <a class="feature" href="/docs/discoverability/llms-txt/">
-          <h3 class="feature__title">llms.txt 与 llms-full.txt</h3>
-          <p class="feature__body">构建期生成的索引与全量语料，任何智能体都能直接抓取。</p>
-        </a>
-        <a class="feature" href="/docs/discoverability/markdown/">
-          <h3 class="feature__title">每页的 .md 镜像</h3>
-          <p class="feature__body">任意路由追加 .md，或通过 Accept 协商，取回原始 Markdown。</p>
-        </a>
-        <a class="feature" href="/docs/discoverability/mcp/">
-          <h3 class="feature__title">托管的 MCP 服务器</h3>
-          <p class="feature__body">让 Claude Code 与 Cursor 直接搜索并读取你的文档。</p>
-        </a>
-        <a class="feature" href="/docs/discoverability/agent-discovery/">
-          <h3 class="feature__title">智能体发现</h3>
-          <p class="feature__body">机器可读清单、Link 头、RFC 9727 API 目录与 WebMCP。</p>
-        </a>
+    <!-- ============ 08 迁移 ============ -->
+    <section class="section section--tight" id="migrate">
+      <div class="wrap">
+        <div class="migrate">
+          <div class="migrate__copy">
+            <p class="eyebrow">09 — 迁移</p>
+            <h2 class="migrate__title">从你现有的文档站迁移</h2>
+            <p class="migrate__lede">
+              一条命令把 Mintlify、Fumadocs、Docusaurus、Starlight、Nextra、GitBook、MkDocs、ReadMe、VitePress
+              等交给智能体迁移。
+            </p>
+            <ul class="fpills" aria-label="支持迁移的文档框架">
+              {frameworks.map((f) => <li>{f}</li>)}
+            </ul>
+          </div>
+          <div class="migrate__actions">
+            <a href="/docs/migrating/" class="btn btn--primary">
+              查看迁移指南
+              <Fragment set:html={icons.arrowRight} />
+            </a>
+            <a href="/docs/quickstart/" class="btn btn--ghost">快速开始</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ============ 内容来源 ============ -->
-    <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">内容来源</p>
-        <h2 class="section__title">把任何后端混进同一个站点</h2>
-        <p class="section__lede">本地文件、远程 MDX、GitHub Releases、Notion、Sanity、Contentful、Payload、Strapi，或任意自定义后端 —— 全部在构建期读取，输出静态站点。</p>
-      </div>
-      <div class="features">
-        <a class="feature" href="/docs/content/sources/obsidian/"><h3 class="feature__title">Obsidian</h3><p class="feature__body">直接发布仓库，wikilink 与图片在构建期解析。</p></a>
-        <a class="feature" href="/docs/content/sources/notion/"><h3 class="feature__title">Notion</h3><p class="feature__body">导入数据库：行变页面，属性变 frontmatter。</p></a>
-        <a class="feature" href="/docs/content/sources/sanity/"><h3 class="feature__title">Sanity</h3><p class="feature__body">用 GROQ 拉取数据集，Portable Text 自动转 Markdown。</p></a>
-        <a class="feature" href="/docs/content/sources/custom/"><h3 class="feature__title">自定义来源</h3><p class="feature__body">实现 ContentSource 接口，接入任意后端。</p></a>
-      </div>
-    </section>
+    <!-- ============ 09 结尾 CTA ============ -->
+    <section class="section section--last">
+      <div class="wrap">
+        <div class="cta">
+          <div class="cta__bg" aria-hidden="true"></div>
+          <p class="cta__eyebrow">开始使用 · 永久免费且开源</p>
+          <h2 class="cta__title">把 Markdown <span class="nowrap">丢进去</span>，站点就出来了</h2>
+          <p class="cta__lede">
+            需要 Node.js 22.12 或更高版本，以及一个至少包含一个 .md 或 .mdx 文件的<span class="nowrap">内容文件夹</span>。除此之外没有任何需要配置的东西。
+          </p>
 
-    <!-- ============ 迁移 ============ -->
-    <section class="section" id="migrate" style="scroll-margin-top:6rem;">
-      <div class="section__head">
-        <p class="section__eyebrow">迁移</p>
-        <h2 class="section__title">从你现有的文档站迁移</h2>
-        <p class="section__lede">一条命令把 Mintlify、Fumadocs、Docusaurus、Starlight、Nextra、GitBook、MkDocs、ReadMe、VitePress 等交给智能体迁移。</p>
-      </div>
-      <div class="cta__actions" style="justify-content:flex-start;margin-top:1.5rem;">
-        <a href="/docs/migrating/" class="btn btn--primary">查看迁移指南</a>
-        <a href="/docs/quickstart/" class="btn btn--ghost">快速开始</a>
-      </div>
-    </section>
+          <div class="cmdbar cmdbar--dark">
+            <span class="cmdbar__prompt" aria-hidden="true">$</span>
+            <code class="cmdbar__code">{install}</code>
+            <button type="button" class="cmdbar__copy" data-copy={install} aria-label="复制安装命令">
+              <span class="ico-copy"><Fragment set:html={icons.copy} /></span>
+              <span class="ico-check"><Fragment set:html={icons.check} /></span>
+              <span data-copy-label>复制</span>
+            </button>
+          </div>
 
-    <!-- ============ 指南 ============ -->
-    <section class="section">
-      <div class="section__head">
-        <p class="section__eyebrow">指南</p>
-        <h2 class="section__title">按目标学习 Blume</h2>
-      </div>
-      <div class="features">
-        <a class="feature" href="/docs/quickstart/"><h3 class="feature__title">快速开始</h3><p class="feature__body">安装、启动、开发、构建，四条命令跑通全流程。</p></a>
-        <a class="feature" href="/docs/configuration/"><h3 class="feature__title">配置文件</h3><p class="feature__body">站点元数据、内容来源与各功能的完整入口。</p></a>
-        <a class="feature" href="/docs/content/components/"><h3 class="feature__title">组件</h3><p class="feature__body">卡片、步骤、标签页、徽章、文件树、类型表等内置组件。</p></a>
-      </div>
-    </section>
+          <div class="cta__actions">
+            <a href="/docs/quickstart/" class="btn btn--cta">
+              开始使用
+              <Fragment set:html={icons.arrowRight} />
+            </a>
+            <a href="/docs/migrating/" class="btn btn--dark-ghost">从别的框架迁移</a>
+          </div>
 
-    <!-- ============ 结尾 CTA ============ -->
-    <section class="section">
-      <div class="cta">
-        <h2 class="cta__title">把 Markdown 丢进去，站点就出来了</h2>
-        <p class="cta__lede">需要 Node.js 22.12 或更高版本，以及一个至少包含一个 .md 或 .mdx 文件的内容文件夹。除此之外没有任何需要配置的东西。</p>
-        <div class="cta__actions">
-          <a href="/docs/quickstart/" class="btn btn--primary">开始使用</a>
-          <a href="/docs/migrating/" class="btn btn--ghost">从别的框架迁移</a>
+          <ul class="cta__links">
+            <li><a href="/docs/configuration/">配置参考</a></li>
+            <li><a href="/docs/content/components/">内容组件</a></li>
+            <li><a href="/docs/cli/">命令行</a></li>
+            <li><a href="/docs/discoverability/mcp/">MCP 服务器</a></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -477,26 +897,229 @@ export default defineConfig({
 </BaseLayout>
 
 <script>
+  // 复制命令：按钮内文案与图标同步反馈
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // 非安全上下文或权限受限时的降级方案
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = (document as unknown as { execCommand?: (command: string) => boolean }).execCommand?.("copy") ?? false;
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+  }
+
   document.addEventListener("click", async (event) => {
     const target = event.target as HTMLElement | null;
     const btn = target?.closest<HTMLElement>("[data-copy]");
     if (!btn) return;
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy ?? "");
-      btn.classList.add("is-copied");
-      setTimeout(() => btn.classList.remove("is-copied"), 1600);
-    } catch {
-      /* 剪贴板不可用 */
+    const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+    if (label && !label.dataset.idle) label.dataset.idle = label.textContent ?? "复制";
+    const ok = await copyText(btn.dataset.copy ?? "");
+    if (!ok) return;
+    btn.classList.add("is-copied");
+    if (label) label.textContent = "已复制";
+    window.setTimeout(() => {
+      btn.classList.remove("is-copied");
+      if (label?.dataset.idle) label.textContent = label.dataset.idle;
+    }, 1600);
+  });
+
+  // 人类视图 / Markdown 镜像切换
+  document.querySelectorAll<HTMLElement>("[data-duo]").forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-duo-btn]"));
+    for (const btn of btns) {
+      btn.addEventListener("click", () => {
+        root.dataset.view = btn.dataset.duoBtn ?? "human";
+        for (const b of btns) {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        }
+      });
     }
   });
 </script>
 
 <style>
-  /* ================= Hero ================= */
+  /* ============================================================
+     布局容器与排版基元
+     ============================================================ */
+  .lp {
+    --lp-radius: 1rem;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .section {
+    padding-block: 2.75rem;
+  }
+  @media (min-width: 64rem) {
+    .section {
+      padding-block: 3.25rem;
+    }
+  }
+  .section--tight {
+    padding-block: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .section--tight {
+      padding-block: 1rem;
+    }
+  }
+  .section--last {
+    padding-block: 2.5rem 0;
+  }
+  @media (min-width: 64rem) {
+    .section--last {
+      padding-block: 3.25rem 0;
+    }
+  }
+  .band {
+    background-color: var(--bg-subtle);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.1rem;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.75;
+  }
+
+  .section__head {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 1.35rem;
+    margin-bottom: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 64rem) {
+    .section__head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+      align-items: end;
+      gap: 3rem;
+      padding-top: 1.5rem;
+      margin-bottom: 2rem;
+    }
+  }  .section__title {
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.65rem, 2.9vw, 2.3rem);
+    line-height: 1.18;
+    font-weight: 740;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .section__lede {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+  .section__lede + .section__lede {
+    margin-top: 0.55rem;
+  }
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    padding: 0.12em 0.36em;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    background-color: var(--bg-muted);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .textlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 640;
+    color: var(--accent);
+    text-decoration: none;
+    transition: gap 0.16s ease;
+  }
+  .textlink:hover {
+    gap: 0.55rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .textlink :global(svg) {
+    display: block;
+  }
+
+  .icon-box {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 0.55rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 18%, var(--border));
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon-box--sm {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 0.45rem;
+  }
+  .icon-box :global(svg) {
+    display: block;
+  }
+
+  /* ============================================================
+     Hero
+     ============================================================ */
   .hero {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     border-bottom: 1px solid var(--border);
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   .hero__grid {
     position: absolute;
@@ -504,152 +1127,170 @@ export default defineConfig({
     background-image:
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 78%);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 78% 72% at 32% 0%, #000 22%, transparent 78%);
   }
   .hero__glow {
     position: absolute;
-    top: -18rem;
-    left: 50%;
-    translate: -50% 0;
-    width: 62rem;
-    height: 40rem;
+    top: -17rem;
+    left: 4%;
+    width: 50rem;
+    height: 34rem;
     background: radial-gradient(
       ellipse at center,
-      color-mix(in oklab, var(--color-brand-400) 26%, transparent),
+      color-mix(in oklab, var(--color-brand-400) 24%, transparent),
       transparent 68%
     );
-    filter: blur(30px);
-  }
-  .hero__inner {
-    position: relative;
-    max-width: 72rem;
-    margin-inline: auto;
-    padding: 5rem 1.25rem 4rem;
-    text-align: center;
-  }
-  @media (width >= 48rem) {
-    .hero__inner {
-      text-align: left;
-    }
-    .hero__lede {
-      margin-inline: 0;
-    }
-    .hero__actions {
-      justify-content: flex-start;
-    }
-    .terminal {
-      margin: 3rem 0 0;
-    }
-    .hero__stats {
-      margin-inline: 0;
-    }
+    filter: blur(36px);
   }
 
-  .hero__pill,
+  .hero__inner {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 2.25rem;
+    padding-bottom: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: center;
+      padding-top: 3.25rem;
+      padding-bottom: 0.75rem;
+    }
+  }
+  .hero__copy {
+    min-width: 0;
+  }
+  .hero__visual {
+    position: relative;
+    min-width: 0;
+  }
+
+  .pill,
   .hero__title,
   .hero__lede,
   .hero__actions,
-  .terminal,
-  .hero__stats,
-  .preview {
-    animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  .cmdbar,
+  .stats,
+  .hero__visual {
+    animation: lp-fade-up 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .hero__title { animation-delay: 0.05s; }
   .hero__lede { animation-delay: 0.1s; }
   .hero__actions { animation-delay: 0.15s; }
-  .terminal { animation-delay: 0.2s; }
-  .hero__stats { animation-delay: 0.25s; }
-  .preview { animation-delay: 0.3s; }
+  .cmdbar { animation-delay: 0.2s; }
+  .stats { animation-delay: 0.25s; }
+  .hero__visual { animation-delay: 0.18s; }
+  @keyframes lp-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .hero__pill,
+    .pill,
     .hero__title,
     .hero__lede,
     .hero__actions,
-    .terminal,
-    .hero__stats,
-    .preview {
+    .cmdbar,
+    .stats,
+    .hero__visual {
       animation: none;
     }
   }
-  @media (width >= 48rem) {
-    .hero__inner {
-      padding: 6.5rem 2rem 5rem;
-    }
-  }
-  .hero__pill {
+
+  .pill {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    margin: 0;
+    padding: 0.28rem 0.75rem;
     border: 1px solid var(--border);
-    border-radius: 9999px;
-    background-color: color-mix(in oklab, var(--bg) 70%, transparent);
-    padding: 0.3rem 0.85rem;
-    font-size: 0.8125rem;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--bg) 78%, transparent);
+    font-size: 0.75rem;
     color: var(--fg-muted);
+    backdrop-filter: blur(8px);
   }
-  .hero__pill-dot {
+  .pill__dot {
     width: 0.4rem;
     height: 0.4rem;
-    border-radius: 9999px;
-    background-color: var(--color-brand-500);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand-500) 22%, transparent);
+    border-radius: 999px;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
   }
   .hero__title {
-    margin: 1.5rem 0 0;
-    font-size: clamp(2.25rem, 6.2vw, 4rem);
+    margin: 1.1rem 0 0;
+    font-size: clamp(2rem, 8vw, 3.5rem);
     line-height: 1.14;
-    font-weight: 720;
+    font-weight: 760;
     letter-spacing: -0.035em;
     color: var(--fg);
-    text-wrap: balance;
   }
-  .hero__title-accent {
-    background-image: linear-gradient(100deg, var(--color-brand-500), var(--color-brand-300));
+  @media (min-width: 64rem) {
+    .hero__title {
+      font-size: clamp(2.6rem, 3.9vw, 3.5rem);
+    }
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .hero__accent {
+    padding-right: 0.04em;
+    background-image: linear-gradient(100deg, var(--color-brand-600), var(--color-brand-400) 62%, var(--color-brand-300));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .hero__lede {
-    max-width: 42rem;
-    margin: 1.5rem auto 0;
-    font-size: 1.0625rem;
+    margin: 1.15rem 0 0;
+    max-width: 34rem;
+    font-size: 0.9875rem;
     line-height: 1.85;
     color: var(--fg-muted);
     text-wrap: pretty;
   }
-  @media (width >= 48rem) {
-    .hero__lede {
-      font-size: 1.125rem;
-    }
-  }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.625rem;
-    margin-top: 2rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.4rem;
   }
+
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    border-radius: 0.625rem;
-    padding: 0.6rem 1.05rem;
-    font-size: 0.90625rem;
-    font-weight: 620;
-    text-decoration: none;
+    height: 2.45rem;
+    padding: 0 1rem;
     border: 1px solid transparent;
+    border-radius: 0.625rem;
+    font-size: 0.86rem;
+    font-weight: 640;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
     transition:
-      transform 0.16s ease,
-      box-shadow 0.16s ease,
+      background-color 0.16s ease,
       border-color 0.16s ease,
-      background-color 0.16s ease;
+      color 0.16s ease,
+      transform 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .btn :global(svg) {
+    display: block;
   }
   .btn--primary {
     background-color: var(--color-brand-600);
     color: #fff;
-    box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--color-brand-600) 80%, transparent);
+    box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--color-brand-600) 85%, transparent);
   }
   .btn--primary:hover {
     background-color: var(--color-brand-500);
@@ -658,465 +1299,1392 @@ export default defineConfig({
   .btn--ghost {
     border-color: var(--border);
     background-color: var(--bg);
-    color: var(--fg-muted);
+    color: var(--fg);
   }
   .btn--ghost:hover {
     border-color: var(--border-strong);
-    color: var(--fg);
+    background-color: var(--bg-subtle);
+  }
+  .btn--text {
+    height: 2.45rem;
+    padding: 0 0.55rem;
+    color: var(--fg-muted);
+  }
+  .btn--text:hover {
+    color: var(--accent);
   }
 
-  .terminal {
-    max-width: 30rem;
-    margin: 3rem auto 0;
-    border: 1px solid var(--border);
-    border-radius: 0.875rem;
-    overflow: hidden;
-    background-color: var(--bg);
-    box-shadow: 0 24px 60px -32px rgb(0 0 0 / 0.45);
-    text-align: left;
-  }
-  .terminal__bar {
+  /* 安装命令条 */
+  .cmdbar {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.45rem 0.5rem 0.45rem 0.875rem;
-    border-bottom: 1px solid var(--border);
-    background-color: var(--bg-muted);
-  }
-  .terminal__dots {
-    display: inline-flex;
-    gap: 0.3rem;
-  }
-  .terminal__dots i {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 9999px;
-    background-color: var(--border-strong);
-  }
-  .terminal__label {
-    font-size: 0.6875rem;
-    font-weight: 650;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-  }
-  .terminal__copy {
-    margin-left: auto;
-    appearance: none;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    padding: 0.25rem 0.4rem;
-    border-radius: 0.375rem;
-    color: var(--fg-subtle);
-    display: grid;
-    place-items: center;
-  }
-  .terminal__copy:hover {
-    color: var(--fg);
-    background-color: var(--bg);
-  }
-  .terminal__copy.is-copied {
-    color: #16a34a;
-  }
-  .dark .terminal__copy.is-copied {
-    color: #4ade80;
-  }
-  .terminal__body {
-    margin: 0;
-    padding: 1rem 1.125rem;
+    width: fit-content;
+    max-width: 100%;
+    height: 2.65rem;
+    margin-top: 1.2rem;
+    padding: 0 0.45rem 0 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: var(--bg-subtle);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.85;
-    color: var(--fg);
-    overflow-x: auto;
+    font-size: 0.8rem;
   }
-  .terminal__prompt {
-    color: var(--color-brand-500);
-    margin-right: 0.4rem;
-  }
-  .terminal__dim {
-    color: var(--fg-subtle);
-  }
-  .terminal__ok {
-    color: #16a34a;
-    margin-right: 0.35rem;
-  }
-  .dark .terminal__ok {
-    color: #4ade80;
-  }
-  .terminal__cmd {
+  .cmdbar__prompt {
     color: var(--accent);
+    font-weight: 700;
+  }
+  .cmdbar__code {
+    color: var(--fg);
+    white-space: nowrap;
+    user-select: all;
+  }
+  .cmdbar__hint {
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--border);
+    font-size: 0.66rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+  .cmdbar__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 1.85rem;
+    padding: 0 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background-color: var(--bg);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color 0.14s ease,
+      border-color 0.14s ease;
+  }
+  .cmdbar__copy:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+  .cmdbar__copy :global(svg) {
+    display: block;
+  }
+  .cmdbar__copy .ico-check {
+    display: none;
+  }
+  .cmdbar__copy.is-copied {
+    color: var(--ok);
+    border-color: color-mix(in oklab, var(--ok) 45%, var(--border));
+  }
+  .cmdbar__copy.is-copied .ico-copy {
+    display: none;
+  }
+  .cmdbar__copy.is-copied .ico-check {
+    display: inline-flex;
   }
 
-  .hero__stats {
+  .stats {
     list-style: none;
-    margin: 3rem 0 0;
-    padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem 0.5rem;
-    max-width: 42rem;
-    margin-inline: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.1rem;
+    margin: 1.65rem 0 0;
+    padding: 0;
+    max-width: 33rem;
   }
-  @media (width >= 48rem) {
-    .hero__stats {
-      grid-template-columns: repeat(4, 1fr);
+  @media (min-width: 30rem) {
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  .hero__stats li {
+  .stats li {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
+    padding-left: 0.7rem;
+    border-left: 1px solid var(--border);
+    min-width: 0;
   }
-  .hero__stats strong {
-    font-size: 1.375rem;
-    font-weight: 700;
+  .stats strong {
+    font-size: 1.4rem;
+    font-weight: 720;
+    line-height: 1.15;
     letter-spacing: -0.03em;
     color: var(--fg);
+    font-variant-numeric: tabular-nums;
   }
-  .hero__stats span {
-    font-size: 0.75rem;
+  .stats span {
+    font-size: 0.7rem;
+    line-height: 1.5;
     color: var(--fg-subtle);
   }
 
-  /* ================= 通用区块 ================= */
-  .section {
-    max-width: 72rem;
-    margin-inline: auto;
-    padding: 5rem 1.25rem 0;
-  }
-  @media (width >= 48rem) {
-    .section {
-      padding: 6rem 2rem 0;
-    }
-  }
-  .section__head {
-    max-width: 44rem;
-  }
-  .section__eyebrow {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-    margin: 0 0 0.75rem;
-  }
-  .section__title {
-    margin: 0;
-    font-size: clamp(1.75rem, 3.6vw, 2.375rem);
-    line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--fg);
-    text-wrap: balance;
-  }
-  .section__title--sm {
-    font-size: clamp(1.5rem, 3vw, 1.875rem);
-  }
-  .section__lede {
-    margin: 1rem 0 0;
-    font-size: 1rem;
-    line-height: 1.85;
-    color: var(--fg-muted);
-    text-wrap: pretty;
-  }
-  .section__lede :global(code) {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-    background-color: var(--bg-muted);
+  /* 双视图预览 */
+  .duo {
+    position: relative;
     border: 1px solid var(--border);
-    border-radius: 0.35rem;
-    padding: 0.1em 0.35em;
+    border-radius: 1rem;
+    background-color: var(--bg);
+    box-shadow:
+      0 30px 70px -36px rgb(0 0 0 / 0.5),
+      0 4px 14px -8px rgb(0 0 0 / 0.16);
+    overflow: hidden;
   }
-  .text-link {
+  .duo__chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-muted);
+  }
+  .duo__dots {
+    display: inline-flex;
+    gap: 0.25rem;
+    flex: none;
+  }
+  .duo__dots i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--border-strong);
+  }
+  .duo__url {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 1.5rem;
-    font-size: 0.90625rem;
-    font-weight: 620;
-    color: var(--accent);
-    text-decoration: none;
+    gap: 0.3rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background-color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .text-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .duo__url :global(svg) {
+    flex: none;
+    display: block;
+  }
+  .duo__tabs {
+    display: inline-flex;
+    gap: 0.15rem;
+    flex: none;
+    padding: 0.15rem;
+    border-radius: 0.5rem;
+    background-color: var(--bg-inset);
+  }
+  .duo__tab {
+    appearance: none;
+    border: 0;
+    border-radius: 0.375rem;
+    background-color: transparent;
+    padding: 0.24rem 0.55rem;
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 620;
+    cursor: pointer;
+    transition:
+      background-color 0.14s ease,
+      color 0.14s ease;
+  }
+  .duo__tab.is-active {
+    background-color: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+  }
+  .duo__body {
+    height: 21.5rem;
+    overflow: hidden;
+  }
+  @media (min-width: 64rem) and (max-width: 83.99rem) {
+    .duo__body {
+      height: 23.5rem;
+    }
+  }
+  .duo[data-view="human"] .duo__pane--agent,
+  .duo[data-view="agent"] .duo__pane--human {
+    display: none;
+  }
+  .duo__pane--human {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    height: 100%;
+  }
+  .duo__side {
+    padding: 0.85rem 0.55rem;
+    border-right: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    font-size: 0.685rem;
+    color: var(--fg-muted);
+    overflow: hidden;
+  }
+  .duo__side ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .duo__side li {
+    padding: 0.25rem 0.45rem;
+    border-radius: 0.35rem;
+  }
+  .duo__side li.is-active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .duo__group {
+    margin: 0.75rem 0 0.3rem;
+    padding-left: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--fg-subtle);
+  }
+  .duo__group:first-child {
+    margin-top: 0;
+  }
+  .duo__main {
+    padding: 0.9rem 1.05rem;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .duo__crumb {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--fg-subtle);
+  }
+  .duo__main h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.98rem;
+    font-weight: 680;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  .duo__main p {
+    margin: 0 0 0.6rem;
+    font-size: 0.705rem;
+    line-height: 1.75;
+    color: var(--fg-muted);
+  }
+  .duo__main pre {
+    margin: 0 0 0.6rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.655rem;
+    line-height: 1.72;
+    color: var(--fg-muted);
+    overflow: hidden;
+  }
+  .t-key {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .t-str {
+    color: var(--ok);
+  }
+  .t-dim {
+    color: var(--fg-subtle);
+  }
+  .duo__callout {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 24%, var(--border));
+    border-radius: 0.5rem;
+    background-color: var(--accent-soft);
+    font-size: 0.665rem;
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+  .duo__callout strong {
+    color: var(--accent);
+  }
+  .duo__h4 {
+    margin: 0.55rem 0 0.15rem;
+    font-size: 0.76rem;
+    font-weight: 660;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .duo__main .duo__h4 + p {
+    margin-bottom: 0;
   }
 
-  /* ================= 支柱 ================= */
+  .duo__pane--agent {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .duo__filebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    color: var(--fg-subtle);
+  }
+  .duo__mime {
+    padding: 0.08rem 0.38rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--bg);
+    font-size: 0.58rem;
+  }
+  .duo__md {
+    flex: 1;
+    margin: 0;
+    padding: 0.7rem 0.9rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.635rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+    white-space: pre-wrap;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .duo__md :global(.mdc) {
+    color: var(--fg-subtle);
+  }
+  .duo__md :global(.mdk) {
+    color: var(--accent);
+  }
+  .duo__md :global(.mdh) {
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+  .duo__md :global(.mdp) {
+    color: var(--accent);
+  }
+  .duo__md :global(.mdd) {
+    color: var(--fg);
+    font-weight: 650;
+  }
+  .duo__md :global(.mds) {
+    color: var(--ok);
+  }
+  .duo__md :global(.mdv) {
+    color: var(--fg);
+  }
+
+  .float {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--bg) 90%, transparent);
+    box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+  }
+  .float--a {
+    top: -2.25rem;
+    right: -0.6rem;
+  }
+  .float--b {
+    bottom: -2.15rem;
+    left: -0.75rem;
+  }
+  @media (max-width: 74.99rem) {
+    .float {
+      display: none;
+    }
+  }
+  .float__ico {
+    display: grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: none;
+    border-radius: 0.45rem;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+  .float__ico :global(svg) {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .float__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+  }
+  .float__text strong {
+    font-size: 0.7rem;
+    font-weight: 660;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .float__text span {
+    font-size: 0.62rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+
+  .stackbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.85rem;
+    margin-top: 2.25rem;
+    padding: 0.8rem 0 0.95rem;
+    border-top: 1px solid var(--border);
+  }
+  .stackbar__label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    color: var(--fg-subtle);
+  }
+  .stackbar ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+  }
+  .stackbar li {
+    padding: 0.16rem 0.52rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--bg) 75%, transparent);
+    font-size: 0.68rem;
+    font-weight: 560;
+    color: var(--fg-muted);
+  }
+
+  /* ============================================================
+     01 支柱
+     ============================================================ */
   .pillars {
     display: grid;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background-color: var(--border);
+    overflow: hidden;
   }
-  @media (width >= 40rem) {
+  @media (min-width: 40rem) {
     .pillars {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (width >= 80rem) {
+  @media (min-width: 64rem) {
     .pillars {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .pillar {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    padding: 1.375rem;
-    text-decoration: none;
+    gap: 0.4rem;
+    padding: 1.1rem 1.15rem 1.2rem;
     background-color: var(--bg);
-    transition:
-      border-color 0.18s ease,
-      transform 0.18s ease;
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+  }
+  .pillar::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
   }
   .pillar:hover {
-    border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px -18px color-mix(in oklab, var(--accent) 35%, transparent);
+    background-color: var(--bg-subtle);
+  }
+  .pillar:hover::after {
+    transform: scaleX(1);
+  }
+  .pillar__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+  }
+  .pillar__num {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--fg-subtle);
+    font-variant-numeric: tabular-nums;
   }
   .pillar__tag {
-    font-size: 0.6875rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     color: var(--accent);
   }
   .pillar__title {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 650;
+    font-size: 0.9375rem;
+    font-weight: 660;
+    line-height: 1.45;
     letter-spacing: -0.015em;
     color: var(--fg);
   }
   .pillar__body {
-    margin: 0;
-    font-size: 0.875rem;
+    margin: 0.1rem 0 0;
+    font-size: 0.8rem;
     line-height: 1.8;
     color: var(--fg-muted);
   }
 
-  /* ================= 工作原理 ================= */
+  /* ============================================================
+     02 工作原理
+     ============================================================ */
   .how {
     display: grid;
-    gap: 2.5rem;
+    gap: 2rem;
     align-items: center;
   }
-  @media (width >= 64rem) {
+  @media (min-width: 64rem) {
     .how {
-      grid-template-columns: 1fr 1fr;
-      gap: 3.5rem;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 3rem;
     }
   }
-  .filecard {
+  .how__copy .section__title {
+    margin-top: 0.55rem;
+  }
+  .how__copy .section__lede {
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+  }
+  .how__copy .section__lede + .section__lede {
+    margin-top: 0.6rem;
+  }
+
+  .flow {
     display: grid;
-    gap: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.9rem;
     border: 1px solid var(--border);
     border-radius: 1rem;
-    background-color: var(--bg-subtle);
-    padding: 1.25rem;
+    background-color: var(--bg);
+    box-shadow: 0 20px 44px -34px rgb(0 0 0 / 0.45);
   }
-  .filecard__head {
+  @media (min-width: 48rem) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 0.65rem;
+      padding: 1rem;
+    }
+  }
+  .flow__card {
+    min-width: 0;
+    padding: 0.75rem 0.8rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    background-color: var(--bg-subtle);
+  }
+  .flow__card--out {
+    background-color: color-mix(in oklab, var(--accent-soft) 45%, var(--bg-subtle));
+  }
+  .flow__label {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-  }
-  .filecard__dots {
-    display: inline-flex;
-    gap: 0.3rem;
-  }
-  .filecard__dots i {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background-color: var(--border-strong);
-  }
-  .filecard__label {
-    font-size: 0.6875rem;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
     font-weight: 650;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     color: var(--fg-subtle);
   }
-  .filecard__body {
+  .flow__label i {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+  }
+  .tree,
+  .outs {
     list-style: none;
     margin: 0;
     padding: 0;
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.8;
+    font-size: 0.7rem;
+    line-height: 1.78;
     color: var(--fg-muted);
   }
-  .filecard__body b {
+  .tree b {
     font-weight: 500;
     color: var(--fg);
   }
-  .filecard__body .is-nested {
-    padding-left: 1rem;
+  .tree .in-1 {
+    padding-left: 0.9rem;
     color: var(--fg-subtle);
   }
-  .filecard__body .is-nested2 {
-    padding-left: 2rem;
+  .tree .in-2 {
+    padding-left: 1.8rem;
+    color: var(--fg-subtle);
   }
-  .filecard__body--out {
+  .outs li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .outs li::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    flex: none;
+    border-radius: 999px;
+    background-color: var(--ok);
+    opacity: 0.85;
+  }
+  .outs .is-strong {
+    margin-top: 0.2rem;
+    padding-top: 0.35rem;
     border-top: 1px dashed var(--border-strong);
-    padding-top: 0.875rem;
-  }
-  .filecard__body .is-out {
-    color: var(--fg-muted);
-  }
-  .filecard__body .is-out::before {
-    content: "✓ ";
-    color: var(--accent);
-  }
-  .filecard__body .is-strong {
-    font-weight: 650;
     color: var(--fg);
+    font-weight: 650;
   }
-  .filecard__arrow {
+  .flow__mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.15rem 0;
+    color: var(--fg-subtle);
+  }
+  @media (min-width: 48rem) {
+    .flow__mid {
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0 0.1rem;
+    }
+  }
+  .flow__node {
+    display: grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    border-radius: 0.55rem;
+    background: linear-gradient(140deg, var(--color-brand-400), var(--color-brand-600));
+    color: #fff;
+    box-shadow: 0 8px 18px -8px color-mix(in oklab, var(--color-brand-500) 75%, transparent);
+  }
+  .flow__node :global(svg) {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  .flow__cmd {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    color: var(--fg-subtle);
+  }
+  .flow__arrow {
     display: grid;
     place-items: center;
     color: var(--accent);
   }
-
-  /* ================= 特性 ================= */
-  .features {
-    display: grid;
-    gap: 1px;
-    margin-top: 2.5rem;
-    grid-template-columns: 1fr;
-    background-color: var(--border);
+  .flow__arrow :global(svg) {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+  @media (max-width: 47.99rem) {
+    .flow__arrow :global(svg) {
+      transform: rotate(-90deg);
+    }
+  }
+  .flow__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.4rem;
+    grid-column: 1 / -1;
+    margin: 0.1rem 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--border-strong);
+    font-size: 0.68rem;
+    line-height: 1.7;
+    color: var(--fg-subtle);
+  }
+  .flow__foot code {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 0.05rem 0.3rem;
     border: 1px solid var(--border);
-    border-radius: 1rem;
-    overflow: hidden;
+    border-radius: 0.3rem;
+    background-color: var(--bg-subtle);
+    color: var(--accent);
   }
-  @media (width >= 40rem) {
-    .features {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+
+  /* ============================================================
+     03 特性 Bento
+     ============================================================ */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.875rem;
   }
-  @media (width >= 80rem) {
-    .features {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .feature {
+  .fcard {
+    grid-column: span 12;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    min-width: 0;
+    padding: 1.05rem 1.1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
     background-color: var(--bg);
-    padding: 1.375rem;
     text-decoration: none;
-    transition: background-color 0.16s ease;
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
   }
-  .feature:hover {
-    background-color: var(--bg-subtle);
-    transform: translateY(-1px);
+  @media (min-width: 40rem) {
+    .fcard--sm {
+      grid-column: span 6;
+    }
+    .fcard--md {
+      grid-column: span 12;
+    }
+    .fcard--full {
+      grid-column: span 12;
+    }
   }
-  .feature {
-    transition: background-color 0.16s ease, transform 0.16s ease;
+  @media (min-width: 64rem) {
+    .fcard--sm {
+      grid-column: span 3;
+    }
+    .fcard--md {
+      grid-column: span 6;
+    }
+    .fcard--full {
+      grid-column: span 12;
+    }
   }
-  .feature__title {
+  .fcard:hover {
+    border-color: color-mix(in oklab, var(--accent) 42%, var(--border));
+    box-shadow: 0 18px 38px -26px color-mix(in oklab, var(--accent) 50%, transparent);
+    transform: translateY(-2px);
+  }
+  .fcard__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .fcard__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+  }
+  .fcard__arrow {
+    display: grid;
+    place-items: center;
+    color: var(--fg-subtle);
+    opacity: 0;
+    transform: translate(-3px, 3px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      color 0.18s ease;
+  }
+  .fcard__arrow :global(svg) {
+    display: block;
+  }
+  .fcard:hover .fcard__arrow {
+    opacity: 1;
+    transform: none;
+    color: var(--accent);
+  }
+  .fcard__title {
     margin: 0;
     font-size: 0.9375rem;
-    font-weight: 650;
+    font-weight: 660;
     letter-spacing: -0.01em;
     color: var(--fg);
   }
-  .feature__body {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.8;
+  .fcard__body {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.78;
+    color: var(--fg-muted);
+  }
+  .fcard__visual {
+    margin-top: auto;
+    padding-top: 0.85rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .fcard--md .chips {
+    max-width: 30rem;
+  }
+  .chips span {
+    padding: 0.17rem 0.44rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.665rem;
     color: var(--fg-muted);
   }
 
-  /* ================= CLI ================= */
-  .cli {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (width >= 64rem) {
-    .cli {
-      grid-template-columns: 20rem 1fr;
-      gap: 3rem;
-    }
-  }
-  .cli__table-wrap {
+  .mockbar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.55rem;
     border: 1px solid var(--border);
-    border-radius: 1rem;
-    overflow: hidden;
-  }
-  .cli__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-  .cli__table th {
-    text-align: left;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
+    border-radius: 0.55rem;
+    background-color: var(--bg-subtle);
+    font-size: 0.69rem;
     color: var(--fg-subtle);
-    padding: 0.7rem 1rem;
-    background-color: var(--bg-muted);
-    border-bottom: 1px solid var(--border);
   }
-  .cli__table td {
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--border);
+  .mockbar :global(svg) {
+    width: 13px;
+    height: 13px;
+    display: block;
+    flex: none;
+  }
+  .mockbar kbd {
+    margin-left: auto;
+    padding: 0.05rem 0.28rem;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    background-color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+  }
+  .mockrows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.45rem;
+  }
+  .mockrows span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.665rem;
     color: var(--fg-muted);
   }
-  .cli__table tr:last-child td {
-    border-bottom: 0;
+  .mockrows i {
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    opacity: 0.75;
   }
-  .cli__table tr:hover td {
+
+  .srctiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .srctile {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.42rem;
     background-color: var(--bg-subtle);
+    font-size: 0.655rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
   }
-  .cli__table code {
+  .srctile b {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 0.28rem;
+    background-color: var(--bg);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.56rem;
+    color: var(--accent);
+  }
+  .viznote {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    line-height: 1.6;
+    color: var(--fg-subtle);
+  }
+
+  .langs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .langs span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background-color: var(--bg-subtle);
+    font-size: 0.7rem;
+    font-weight: 560;
+    line-height: 1.4;
+    color: var(--fg-muted);
+  }
+  .langs span::after {
+    content: attr(data-code);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 500;
+    color: var(--fg-subtle);
+  }
+  .langs .is-on {
+    border-color: color-mix(in oklab, var(--accent) 35%, var(--border));
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .langs .is-on::after {
+    color: color-mix(in oklab, var(--accent) 70%, var(--fg-subtle));
+  }
+
+  .ogmock {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 10.5rem;
+    aspect-ratio: 1200 / 630;
+    padding: 0.5rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background:
+      radial-gradient(ellipse at 15% 0%, color-mix(in oklab, var(--color-brand-400) 30%, transparent), transparent 65%),
+      var(--bg-subtle);
+    overflow: hidden;
+  }
+  .ogmock__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.56rem;
+    font-weight: 700;
     color: var(--fg);
+  }
+  .ogmock__brand i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 0.18rem;
+    background: linear-gradient(140deg, var(--color-brand-400), var(--color-brand-600));
+  }
+  .ogmock__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .ogmock__lines i {
+    display: block;
+    height: 0.26rem;
+    border-radius: 999px;
+    background-color: var(--fg);
+    opacity: 0.78;
+  }
+  .ogmock__lines i:first-child {
+    width: 78%;
+  }
+  .ogmock__lines i:last-child {
+    width: 52%;
+    opacity: 0.4;
+  }
+  .ogmock__url {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    color: var(--fg-subtle);
+  }
+
+  .endpoints {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.655rem;
+  }
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.26rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background-color: var(--bg-subtle);
+    color: var(--fg-muted);
+  }
+  .method {
+    padding: 0.04rem 0.26rem;
+    border-radius: 0.24rem;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .method--get {
+    background-color: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .exportmock {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .exportmock > span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.42rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 650;
+    color: var(--fg);
+  }
+  .exportmock b {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .exportmock small {
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 500;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+  .exportmock :global(svg) {
+    color: var(--accent);
+    display: block;
+    flex: none;
+  }
+
+  .fcard--full {
+    gap: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .fcard--full {
+      flex-direction: row;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.05rem 1.25rem;
+    }
+    .fcard--full .fcard__main {
+      flex: 1;
+    }
+    .fcard--full .fcard__visual {
+      flex: none;
+      margin-top: 0;
+      padding-top: 0;
+    }
+  }
+  .customviz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .swatches {
+    display: inline-flex;
+    gap: 0.18rem;
+    margin-right: 0.25rem;
+  }
+  .swatches i {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 0.24rem;
+  }
+  .customviz code {
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.665rem;
+    color: var(--fg-muted);
     white-space: nowrap;
   }
 
-  /* ================= 部署 ================= */
-  .deploy {
-    display: grid;
-    gap: 2.5rem;
-  }
-  @media (width >= 64rem) {
-    .deploy {
-      grid-template-columns: 1.1fr 1fr;
-      gap: 3rem;
-    }
-  }
-  .deploy__code {
-    margin: 1.5rem 0 0;
-    border: 1px solid var(--border);
-    border-radius: 0.875rem;
-    background-color: var(--bg-subtle);
-    padding: 1rem 1.125rem;
-    overflow-x: auto;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.8;
-    color: var(--fg-muted);
-  }
-  .panel {
+  /* ============================================================
+     04 命令行
+     ============================================================ */
+  .cli {
     border: 1px solid var(--border);
     border-radius: 1rem;
+    background-color: var(--bg);
+    box-shadow: 0 22px 50px -42px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+  .cli__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-muted);
+  }
+  .cli__dots {
+    display: inline-flex;
+    gap: 0.25rem;
+    flex: none;
+  }
+  .cli__dots i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--border-strong);
+  }
+  .cli__label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--fg-subtle);
+  }
+  .cli__run {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+  .cli__run span {
+    color: var(--accent);
+  }
+  .cli__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 64rem) {
+    .cli__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cli__item {
+    display: grid;
+    grid-template-columns: 1.2rem minmax(0, 1fr);
+    column-gap: 0.55rem;
+    row-gap: 0.05rem;
+    align-items: baseline;
+    padding: 0.52rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    min-width: 0;
+    transition: background-color 0.14s ease;
+  }
+  .cli__item:hover {
     background-color: var(--bg-subtle);
-    padding: 1.25rem;
   }
-  .panel + .panel {
-    margin-top: 1rem;
+  .cli__item:last-child {
+    border-bottom: 0;
   }
-  .panel__title {
-    font-size: 0.6875rem;
-    font-weight: 700;
+  @media (min-width: 48rem) {
+    .cli__item {
+      grid-template-columns: 1.2rem minmax(9.6rem, auto) minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.65rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cli__item:nth-child(odd) {
+      border-right: 1px solid var(--border);
+    }
+    .cli__item:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+  .cli__n {
+    grid-row: span 2;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    color: var(--fg-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 48rem) {
+    .cli__n {
+      grid-row: auto;
+    }
+  }
+  .cli__item code {
+    font-family: var(--font-mono);
+    font-size: 0.735rem;
+    font-weight: 550;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .cli__desc {
+    font-size: 0.755rem;
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  /* ============================================================
+     05 部署与兼容
+     ============================================================ */
+  .deploy {
+    display: grid;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  .deploy__copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .deploy {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 1.25rem;
+    }
+  }
+  .deploy__copy .section__title {
+    margin-top: 0.55rem;
+  }
+  .deploy__copy .section__lede {
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+  }
+  .codecard {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-top: 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    background-color: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .codecard__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.42rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    color: var(--fg-subtle);
+  }
+  .codecard__code {
+    flex: 1;
+    margin: 0;
+    padding: 0.85rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.78;
+    color: var(--fg-muted);
+    overflow-x: auto;
+  }
+  .codecard__code :global(.tk-k) {
+    color: var(--accent);
+  }
+  .codecard__code :global(.tk-f) {
+    color: var(--fg);
+    font-weight: 550;
+  }
+  .codecard__code :global(.tk-s) {
+    color: var(--ok);
+  }
+  .codecard__code :global(.tk-p) {
+    color: var(--fg-muted);
+  }
+  .tk-k {
+    color: var(--accent);
+  }
+  .tk-f {
+    color: var(--fg);
+    font-weight: 550;
+  }
+  .tk-s {
+    color: var(--ok);
+  }
+  .tk-p {
+    color: var(--fg-muted);
+  }
+  .deploy__side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .panel {
+    padding: 0.95rem 1.05rem;
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background-color: var(--bg-subtle);
+  }
+  .panel__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 650;
     letter-spacing: 0.1em;
     color: var(--fg-subtle);
-    margin: 0 0 0.75rem;
+  }
+  .panel__label span {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--bg);
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+    color: var(--fg-subtle);
   }
   .panel__list {
     list-style: none;
@@ -1124,249 +2692,615 @@ export default defineConfig({
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
   }
   .panel__list li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.84375rem;
+    padding: 0.4rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
     color: var(--fg-muted);
+  }
+  .panel__list li:first-child {
+    border-top: 0;
+    padding-top: 0.15rem;
   }
   .panel__list code {
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.72rem;
     color: var(--accent);
+    white-space: nowrap;
+  }
+  .panel__list span {
+    text-align: right;
   }
   .panel__note {
-    margin: 0.875rem 0 0;
-    padding-top: 0.75rem;
+    margin: 0.55rem 0 0;
+    padding-top: 0.55rem;
     border-top: 1px dashed var(--border-strong);
-    font-size: 0.75rem;
-    line-height: 1.7;
+    font-size: 0.68rem;
+    line-height: 1.65;
     color: var(--fg-subtle);
   }
   .panel__note code {
     font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--fg-muted);
   }
 
-  /* ================= 文档地图 ================= */
+  /* ============================================================
+     06 文档地图
+     ============================================================ */
+  .map-hint {
+    display: none;
+    margin: 0 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    color: var(--fg-subtle);
+  }
   .map {
     display: grid;
-    gap: 1px;
-    margin-top: 2.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    background-color: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    overflow: hidden;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+  }
+  @media (min-width: 80rem) {
+    .map {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .map-hint {
+      display: block;
+    }
+    .map {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      overflow-x: auto;
+      padding-bottom: 0.45rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+    }
+    .map__group {
+      flex: 0 0 min(82vw, 19rem);
+      scroll-snap-align: start;
+    }
   }
   .map__group {
+    min-width: 0;
+    padding: 0.95rem 1rem 1.05rem;
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
     background-color: var(--bg);
-    padding: 1.25rem 1.375rem 1.5rem;
   }
-  .map__group-title {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 650;
+  .map__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .map__num {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--fg-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .map__count {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+  .map__title {
+    margin: 0.4rem 0 0;
+    font-size: 0.89rem;
+    font-weight: 670;
     letter-spacing: -0.01em;
     color: var(--fg);
   }
-  .map__group-desc {
-    margin: 0.25rem 0 0.875rem;
-    font-size: 0.8125rem;
-    line-height: 1.7;
+  .map__desc {
+    margin: 0.18rem 0 0.55rem;
+    font-size: 0.7rem;
+    line-height: 1.6;
     color: var(--fg-subtle);
   }
   .map__list {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.08rem 0.6rem;
   }
   .map__list a {
-    font-size: 0.84375rem;
+    display: block;
+    padding: 0.17rem 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
     color: var(--fg-muted);
     text-decoration: none;
+    transition:
+      color 0.14s ease,
+      padding-left 0.14s ease;
   }
   .map__list a:hover {
+    padding-left: 0.15rem;
     color: var(--accent);
   }
 
-  /* ================= CTA ================= */
-  .cta {
-    border: 1px solid var(--border);
-    border-radius: 1.25rem;
-    background:
-      radial-gradient(ellipse 70% 120% at 50% 0%, color-mix(in oklab, var(--color-brand-400) 14%, transparent), transparent 70%),
-      var(--bg-subtle);
-    padding: 3rem 1.5rem;
-    text-align: center;
+  /* ============================================================
+     07/08 智能体与内容来源
+     ============================================================ */
+  .caps {
+    display: grid;
+    gap: 1rem;
   }
-  @media (width >= 48rem) {
-    .cta {
-      padding: 4rem 2rem;
+  @media (min-width: 64rem) {
+    .caps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  .cta__title {
-    margin: 0;
-    font-size: clamp(1.625rem, 4vw, 2.375rem);
+  .cap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.25rem 1.3rem 1.35rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background-color: var(--bg);
+  }
+  .cap__title {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.3rem, 2vw, 1.55rem);
     line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 720;
+    letter-spacing: -0.025em;
     color: var(--fg);
+  }
+  .cap__lede {
+    margin: 0.5rem 0 0;
+    font-size: 0.83rem;
+    line-height: 1.82;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+  .snippet {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.95rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    background-color: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    overflow: hidden;
+  }
+  .snippet__prompt {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .snippet__cmd {
+    flex: 1;
+    min-width: 0;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .snippet__status {
+    flex: none;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+  .snippet__status-short {
+    display: none;
+  }
+
+  .arows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-top: 0.75rem;
+  }
+  .arow {
+    display: grid;
+    grid-template-columns: 1.65rem minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    align-items: start;
+    margin-inline: -0.55rem;
+    padding: 0.5rem 0.55rem;
+    border-radius: 0.55rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .arow:hover {
+    background-color: var(--bg-subtle);
+  }
+  .arow__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+  .arow__text strong {
+    font-size: 0.82rem;
+    font-weight: 640;
+    color: var(--fg);
+    line-height: 1.45;
+  }
+  .arow__text span {
+    font-size: 0.74rem;
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+  .arow__arrow {
+    align-self: center;
+    color: var(--fg-subtle);
+    opacity: 0.55;
+    transition:
+      color 0.15s ease,
+      transform 0.15s ease,
+      opacity 0.15s ease;
+  }
+  .arow__arrow :global(svg) {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+  .arow:hover .arow__arrow {
+    color: var(--accent);
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  .srcgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-top: 0.95rem;
+  }
+  .src {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background-color: var(--bg-subtle);
+    text-decoration: none;
+    min-width: 0;
+    transition:
+      border-color 0.16s ease,
+      transform 0.16s ease;
+  }
+  .src:hover {
+    border-color: color-mix(in oklab, var(--accent) 42%, var(--border));
+    transform: translateY(-1px);
+  }
+  .src__mark {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    background-color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .src__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+  .src__text strong {
+    font-size: 0.78rem;
+    font-weight: 640;
+    color: var(--fg);
+    line-height: 1.4;
+  }
+  .src__text span {
+    font-size: 0.69rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+  .srcmore {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.55rem;
+    margin: auto 0 0;
+    padding-top: 0.85rem;
+    font-size: 0.7rem;
+    color: var(--fg-subtle);
+  }
+  .srcmore > span {
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    letter-spacing: 0.06em;
+  }
+  .srcmore a {
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 0.14s ease;
+  }
+  .srcmore a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .srcmore .srcmore__all {
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 620;
+  }
+
+  /* ============================================================
+     09 迁移
+     ============================================================ */
+  .migrate {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.35rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background:
+      linear-gradient(115deg, var(--bg-subtle), var(--bg) 62%);
+  }
+  @media (min-width: 64rem) {
+    .migrate {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.5rem 1.65rem;
+    }
+  }
+  #migrate {
+    scroll-margin-top: 5rem;
+  }
+  .migrate__title {
+    margin: 0.45rem 0 0;
+    font-size: clamp(1.3rem, 2.2vw, 1.55rem);
+    font-weight: 720;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: var(--fg);
+  }
+  .migrate__lede {
+    margin: 0.45rem 0 0;
+    max-width: 44rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--fg-muted);
+  }
+  .fpills {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+  }
+  .fpills li {
+    padding: 0.16rem 0.48rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.645rem;
+    color: var(--fg-muted);
+  }
+  .migrate__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* ============================================================
+     10 结尾 CTA
+     ============================================================ */
+  .cta {
+    position: relative;
+    overflow: hidden;
+    padding: 2.75rem 1.25rem 2.5rem;
+    border: 1px solid #26262f;
+    border-radius: 1.25rem;
+    background-color: #101015;
+    color: #f5f5f7;
+    text-align: center;
+  }
+  @media (min-width: 48rem) {
+    .cta {
+      padding: 3.5rem 2rem 3.1rem;
+    }
+  }
+  .cta__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      radial-gradient(ellipse 55% 62% at 50% -8%, rgb(255 122 60 / 0.32), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 92% 108%, rgb(255 87 10 / 0.14), transparent 70%);
+    background-size:
+      44px 44px,
+      44px 44px,
+      100% 100%,
+      100% 100%;
+    mask-image: radial-gradient(ellipse 90% 100% at 50% 0%, #000 45%, transparent 100%);
+  }
+  .cta > :not(.cta__bg) {
+    position: relative;
+    z-index: 1;
+  }
+  .cta__eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 650;
+    letter-spacing: 0.13em;
+    color: var(--color-brand-300);
+  }
+  .cta__title {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.42rem, 6.4vw, 2.5rem);
+    line-height: 1.22;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    color: #fff;
     text-wrap: balance;
   }
   .cta__lede {
-    max-width: 34rem;
-    margin: 1rem auto 0;
-    font-size: 1rem;
+    max-width: 35rem;
+    margin: 0.8rem auto 0;
+    font-size: 0.875rem;
     line-height: 1.85;
-    color: var(--fg-muted);
+    color: #a6a6b4;
+    text-wrap: pretty;
+  }
+  @media (min-width: 48rem) {
+    .cta__title {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    }
+  }
+  .cmdbar--dark {
+    margin: 1.35rem auto 0;
+    border-color: #2c2c38;
+    background-color: #17171f;
+  }
+  .cmdbar--dark .cmdbar__code {
+    color: #f0f0f5;
+  }
+  .cmdbar--dark .cmdbar__prompt {
+    color: var(--color-brand-400);
+  }
+  .cmdbar--dark .cmdbar__copy {
+    border-color: #343442;
+    background-color: #22222c;
+    color: #c4c4d2;
+  }
+  .cmdbar--dark .cmdbar__copy:hover {
+    border-color: #4a4a5c;
+    color: #fff;
+  }
+  .cmdbar--dark .cmdbar__copy.is-copied {
+    color: var(--ok);
+    border-color: color-mix(in oklab, var(--ok) 45%, #343442);
   }
   .cta__actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.625rem;
-    margin-top: 1.75rem;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
   }
-  /* ================= 预览面板 ================= */
-  .preview {
-    margin-top: 3rem;
-    border: 1px solid var(--border);
-    border-radius: 1.25rem;
-    overflow: hidden;
-    background-color: var(--bg-subtle);
-    box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.45);
-    text-align: left;
+  .btn--cta {
+    background-color: var(--color-brand-500);
+    color: #fff;
+    box-shadow: 0 12px 30px -12px rgb(255 87 10 / 0.65);
   }
-  .preview__chrome {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.7rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background-color: var(--bg-muted);
+  .btn--cta:hover {
+    background-color: var(--color-brand-400);
+    transform: translateY(-1px);
   }
-  .preview__dots {
-    display: inline-flex;
-    gap: 0.3rem;
+  .btn--dark-ghost {
+    border-color: #343440;
+    background-color: #1b1b24;
+    color: #d9d9e3;
   }
-  .preview__dots i {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 9999px;
-    background-color: var(--border-strong);
+  .btn--dark-ghost:hover {
+    border-color: #50505f;
+    color: #fff;
   }
-  .preview__url {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--fg-subtle);
-  }
-  .preview__kbd {
-    margin-left: auto;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--fg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    padding: 0.1rem 0.4rem;
-    background-color: var(--bg);
-  }
-  .preview__body {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  @media (width >= 64rem) {
-    .preview__body {
-      grid-template-columns: 12rem 1fr;
-    }
-  }
-  .preview__sidebar {
-    padding: 1.25rem 1rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.8125rem;
-    color: var(--fg-muted);
-  }
-  @media (width >= 64rem) {
-    .preview__sidebar {
-      border-bottom: 0;
-      border-right: 1px solid var(--border);
-    }
-  }
-  .preview__group {
-    margin: 0.75rem 0 0.375rem;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    color: var(--fg-subtle);
-  }
-  .preview__group:first-child {
-    margin-top: 0;
-  }
-  .preview__sidebar ul {
+  .cta__links {
     list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.2rem;
+    margin: 1.35rem 0 0;
+    padding: 0;
+    font-size: 0.74rem;
   }
-  .preview__sidebar li {
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.375rem;
+  .cta__links a {
+    color: #8d8d9d;
+    text-decoration: none;
+    transition: color 0.14s ease;
   }
-  .preview__sidebar li.is-active {
-    background-color: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .preview__main {
-    padding: 1.5rem;
-  }
-  .preview__main h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.125rem;
-    font-weight: 650;
-    color: var(--fg);
-  }
-  .preview__main p {
-    margin: 0 0 1rem;
-    font-size: 0.875rem;
-    line-height: 1.8;
-    color: var(--fg-muted);
-  }
-  .preview__main pre {
-    margin: 0 0 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background-color: var(--bg);
-    padding: 0.875rem 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.8;
-    overflow-x: auto;
-    color: var(--fg-muted);
-  }
-  .preview__method {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .preview__callout {
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background-color: var(--accent-soft);
-    padding: 0.75rem 1rem;
-    font-size: 0.8125rem;
-    line-height: 1.7;
-    color: var(--fg-muted);
-  }
-  .preview__callout strong {
-    color: var(--accent);
+  .cta__links a:hover {
+    color: var(--color-brand-300);
   }
 
+  /* ============================================================
+     小屏修正
+     ============================================================ */
+  @media (max-width: 21.99rem) {
+    .srcgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 29.99rem) {
+    .cmdbar__hint {
+      display: none;
+    }
+    .duo__url {
+      display: none;
+    }
+    .duo__chrome {
+      justify-content: space-between;
+    }
+    .duo__tabs {
+      margin-left: auto;
+    }
+    .duo__body {
+      height: 25.75rem;
+    }
+    .duo__pane--human {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+    .cta {
+      padding-inline: 1rem;
+    }
+    .cta__eyebrow {
+      letter-spacing: 0.08em;
+    }
+    .snippet {
+      gap: 0.35rem;
+      padding-inline: 0.5rem;
+      font-size: 0.57rem;
+    }
+    .snippet__status-full {
+      display: none;
+    }
+    .snippet__status-short {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 21.99rem) {
+    .duo__side {
+      display: none;
+    }
+    .duo__pane--human {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .duo__main pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
 </style>
