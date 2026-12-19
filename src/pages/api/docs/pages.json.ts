@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
   return new Response(
     JSON.stringify(
       {
-        site: "Blume 中文文档",
+        site: "Blume",
         count: pages.length,
         generatedAt: new Date().toISOString(),
         pages,

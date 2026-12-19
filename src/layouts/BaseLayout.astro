@@ -24,7 +24,7 @@ const {
   noindex = false,
   // PNG 而非 SVG：X / Facebook / LinkedIn 只接受位图分享图（1200×630）
   ogImage = "/og.png",
-  ogImageAlt = "Blume 中文文档 —— 面向人类与智能体的开源文档框架",
+  ogImageAlt = "Blume —— 面向人类与智能体的开源文档框架",
   type = "website",
   jsonLd,
   class: className = "",
@@ -33,7 +33,7 @@ const {
 
 const site = Astro.site ?? new URL("https://blume.ndjp.net");
 const canonicalUrl = canonical ? new URL(canonical, site).href : new URL(Astro.url.pathname, site).href;
-const fullTitle = title.includes("Blume") ? title : `${title} · Blume 中文文档`;
+const fullTitle = title.includes("Blume") ? title : `${title} · Blume`;
 // Markdown 镜像只存在于内容页：首页用 llms.txt，/docs/ 落地页用 /docs/index.md，
 // 直接拼 `.md` 会在首页产出 https://blume.ndjp.net.md 这类坏链
 const markdownUrl =
@@ -56,12 +56,12 @@ const markdownUrl =
     <meta name="generator" content={Astro.generator} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title="Blume 中文文档" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Blume" href="/rss.xml" />
     <meta name="theme-color" content="#ff570a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content="Blume 中文文档" />
+    <meta property="og:site_name" content="Blume" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

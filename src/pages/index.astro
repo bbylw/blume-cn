@@ -234,7 +234,7 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "Blume 中文文档",
+      name: "Blume",
       url: new URL("/", Astro.site ?? "https://blume.ndjp.net").href,
       inLanguage: "zh-CN",
       description: "面向人类与智能体的开源文档框架 —— 快速、AI 就绪、零配置。",
@@ -253,7 +253,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="Blume 中文文档 —— 面向人类与智能体的开源文档框架"
+  title="Blume —— 面向人类与智能体的开源文档框架"
   description="Blume 是一个开源、以 Markdown 为先的文档框架，构建在 Astro 与 Vite 之上：快速、AI 就绪、零配置到连模板都不需要。快速开始只需 npx blume init。"
   jsonLd={jsonLd}
   class="overflow-x-clip"
@@ -317,7 +317,7 @@ const jsonLd = {
             </li>
             <li>
               <strong>{navItems.length}</strong>
-              <span>中文文档页面</span>
+              <span>文档页面</span>
             </li>
             <li>
               <strong>MIT</strong>

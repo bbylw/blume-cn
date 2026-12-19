@@ -10,8 +10,8 @@ export const GET: APIRoute = async (context) => {
   const entries = await getCollection("docs");
 
   return rss({
-    title: "Blume 中文文档",
-    description: "面向人类与智能体的开源文档框架 —— 简体中文完整镜像。",
+    title: "Blume",
+    description: "面向人类与智能体的开源文档框架。",
     site: context.site ?? "https://blume.ndjp.net",
     items: entries.map((entry) => ({
       title: entry.data.title,

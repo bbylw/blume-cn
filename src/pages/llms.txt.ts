@@ -13,9 +13,9 @@ export const GET: APIRoute = async ({ site }: APIContext) => {
 
   const origin = site?.href.replace(/\/$/, "") ?? "";
   const lines: string[] = [
-    "# Blume 中文文档",
+    "# Blume",
     "",
-    "> 面向人类与智能体的开源文档框架（Blume）的简体中文完整镜像。",
+    "> 面向人类与智能体的开源文档框架（Blume）的完整内容镜像。",
     "> 框架本身即模板：把 Markdown 或 MDX 丢进一个文件夹即可得到生产级文档站点。",
     "",
     "英文原文：https://useblume.dev/docs",
