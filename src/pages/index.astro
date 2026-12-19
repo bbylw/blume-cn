@@ -25,8 +25,6 @@ const icons: Record<string, string> = {
   flame: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.4 2.6-.9 4-2.2 5.3C8.2 10 6.6 11.6 6.6 14a5.4 5.4 0 0 0 10.8 0c0-1.5-.5-2.7-1.3-3.9"/><path d="M12 21a3 3 0 0 0 3-3c0-1.9-1.7-2.6-3-4.6-1.3 2-3 2.7-3 4.6a3 3 0 0 0 3 3Z"/></svg>`,
   check: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`,
-  arrowRight: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>`,
-  arrowUpRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`,
   arrowDown: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m0 0 5-5m-5 5-5-5"/></svg>`,
   lock: `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
 };
@@ -284,15 +282,9 @@ const jsonLd = {
           </p>
 
           <div class="hero__actions">
-            <a href="/docs/quickstart/" class="btn btn--primary">
-              快速开始
-              <Fragment set:html={icons.arrowRight} />
-            </a>
+            <a href="/docs/quickstart/" class="btn btn--primary">快速开始</a>
             <a href="#migrate" class="btn btn--ghost">迁移你的文档</a>
-            <a href="https://useblume.dev" target="_blank" rel="noreferrer noopener" class="btn btn--text">
-              英文官网
-              <Fragment set:html={icons.arrowUpRight} />
-            </a>
+            <a href="https://useblume.dev" target="_blank" rel="noreferrer noopener" class="btn btn--text">官网</a>
           </div>
 
           <div class="cmdbar">
@@ -458,10 +450,7 @@ const jsonLd = {
             <p class="section__lede">
               这个运行时是实现细节 —— 你写 Markdown，剩下的交给 Blume —— 直到你执行 <code class="inline-code">blume eject</code> 并亲手接管它。
             </p>
-            <a class="textlink" href="/docs/configuration/customization/">
-              了解自定义与 eject
-              <Fragment set:html={icons.arrowRight} />
-            </a>
+            <a class="textlink" href="/docs/configuration/customization/">了解自定义与 eject</a>
           </div>
 
           <div class="flow" aria-label="从内容文件夹到静态站点的生成流程">
@@ -525,7 +514,6 @@ const jsonLd = {
                 <div class="fcard__main">
                   <div class="fcard__top">
                     <span class="icon-box"><Fragment set:html={icons[f.icon]} /></span>
-                    <span class="fcard__arrow"><Fragment set:html={icons.arrowUpRight} /></span>
                   </div>
                   <h3 class="fcard__title">{f.title}</h3>
                   <p class="fcard__body">{f.body}</p>
@@ -788,7 +776,6 @@ const jsonLd = {
                       <strong>{a.title}</strong>
                       <span>{a.body}</span>
                     </span>
-                    <span class="arow__arrow"><Fragment set:html={icons.arrowRight} /></span>
                   </a>
                 ))
               }
@@ -820,7 +807,7 @@ const jsonLd = {
             <p class="srcmore">
               <span>还有</span>
               {moreSources.map(([label, href]) => <a href={href}>{label}</a>)}
-              <a class="srcmore__all" href="/docs/content/sources/">来源总览 →</a>
+              <a class="srcmore__all" href="/docs/content/sources/">来源总览</a>
             </p>
           </div>
         </div>
@@ -843,10 +830,7 @@ const jsonLd = {
             </ul>
           </div>
           <div class="migrate__actions">
-            <a href="/docs/migrating/" class="btn btn--primary">
-              查看迁移指南
-              <Fragment set:html={icons.arrowRight} />
-            </a>
+            <a href="/docs/migrating/" class="btn btn--primary">查看迁移指南</a>
             <a href="/docs/quickstart/" class="btn btn--ghost">快速开始</a>
           </div>
         </div>
@@ -875,10 +859,7 @@ const jsonLd = {
           </div>
 
           <div class="cta__actions">
-            <a href="/docs/quickstart/" class="btn btn--cta">
-              开始使用
-              <Fragment set:html={icons.arrowRight} />
-            </a>
+            <a href="/docs/quickstart/" class="btn btn--cta">开始使用</a>
             <a href="/docs/migrating/" class="btn btn--dark-ghost">从别的框架迁移</a>
           </div>
 
@@ -1077,15 +1058,10 @@ const jsonLd = {
     font-weight: 640;
     color: var(--accent);
     text-decoration: none;
-    transition: gap 0.16s ease;
   }
   .textlink:hover {
-    gap: 0.55rem;
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-  .textlink :global(svg) {
-    display: block;
   }
 
   .icon-box {
@@ -2111,25 +2087,6 @@ const jsonLd = {
     justify-content: space-between;
     margin-bottom: 0.55rem;
   }
-  .fcard__arrow {
-    display: grid;
-    place-items: center;
-    color: var(--fg-subtle);
-    opacity: 0;
-    transform: translate(-3px, 3px);
-    transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
-      color 0.18s ease;
-  }
-  .fcard__arrow :global(svg) {
-    display: block;
-  }
-  .fcard:hover .fcard__arrow {
-    opacity: 1;
-    transform: none;
-    color: var(--accent);
-  }
   .fcard__title {
     margin: 0;
     font-size: 0.9375rem;
@@ -2912,7 +2869,7 @@ const jsonLd = {
   }
   .arow {
     display: grid;
-    grid-template-columns: 1.65rem minmax(0, 1fr) auto;
+    grid-template-columns: 1.65rem minmax(0, 1fr);
     gap: 0.65rem;
     align-items: start;
     margin-inline: -0.55rem;
@@ -2941,26 +2898,6 @@ const jsonLd = {
     line-height: 1.65;
     color: var(--fg-muted);
   }
-  .arow__arrow {
-    align-self: center;
-    color: var(--fg-subtle);
-    opacity: 0.55;
-    transition:
-      color 0.15s ease,
-      transform 0.15s ease,
-      opacity 0.15s ease;
-  }
-  .arow__arrow :global(svg) {
-    width: 14px;
-    height: 14px;
-    display: block;
-  }
-  .arow:hover .arow__arrow {
-    color: var(--accent);
-    opacity: 1;
-    transform: translateX(2px);
-  }
-
   .srcgrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
