@@ -143,7 +143,7 @@ export const navGroups: NavGroup[] = [
   {
     id: "sources",
     title: "内容来源",
-    description: "把远程 Markdown、CMS 与 Obsidian 仓库混进同一个站点。",
+    description: "把远程 Markdown、CMS 与 Obsidian 知识库汇入同一个站点。",
     items: [
       {
         title: "内容来源总览",
